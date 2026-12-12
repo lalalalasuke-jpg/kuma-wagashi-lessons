@@ -18,6 +18,13 @@ const GAMES := {
 const ORDER := ["tea", "dango", "neri", "senbei", "brew"]
 const LV_ORDER := ["easy", "normal", "hard", "exam"]
 const SWEETS := ["dango", "neri", "senbei"]   # お茶会のメインになれるお菓子
+const HELP := preload("res://scenes/ranch_help.gd")   # 牧場のお手伝い
+# 牧場の材料をもらったあとのお菓子の名前
+const RANCH_NAMES := {"dango": "はちみつだれのお団子", "senbei": "卵せんべい"}
+const RANCH_HINTS := {
+	"senbei": "もっといい卵があれば、卵せんべいにできるんですけど…",
+	"dango": "はちみつがあれば、はちみつだれのお団子も作れるのに…",
+}
 const DAYS := 7
 const SLOT_NAMES := ["午前", "午後"]
 # お客さんと好きなもの（仮）
@@ -46,6 +53,9 @@ var log_lines: Array = []   # 遊んだ記録（エンディングのまとめ�
 var imo_slots: Array = []   # 合図が出る回（0＝1日目午前 … 13＝7日目午後）
 var imo_joined := false
 var imo_signals := 0        # 合図を何回見たか（1回目はわかりやすい言葉にする）
+# 牧場: お手伝いに成功すると卵とはちみつ（お団子・おせんべいが1段アップ）＋コマさんがお茶会に来る
+var ranch_done := false
+var ranch_tries := 0
 var talk_lines: Array = []
 var talk_i := 0
 var talk_cb: Callable
@@ -233,6 +243,8 @@ func new_game() -> void:
 	log_lines.clear()
 	prog.clear()
 	imo_joined = false
+	ranch_done = false
+	ranch_tries = 0
 	imo_signals = 0
 	# 前半（2〜4日目）と後半（5〜6日目）に1回ずつ、午前か午後
 	imo_slots = [(randi_range(2, 4) - 1) * 2 + randi_range(0, 1),
@@ -301,6 +313,9 @@ func _select() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 16)
 	v.add_child(sp)
+	var r := _button("コマさんの牧場", 28)
+	r.pressed.connect(ranch)
+	v.add_child(r)
 	var c := _button("喫茶店", 28)
 	c.pressed.connect(cafe)
 	v.add_child(c)
@@ -397,6 +412,9 @@ func _on_finished(r: Dictionary, id: String) -> void:
 		note = "マスター試験に挑戦できるようになった！"
 	if id == "tea" and p.tries == 1:
 		note += ("\n" if note != "" else "") + "お茶会用のお茶っ葉が手に入った！"
+	# おせんべい・お団子をはじめて遊んだら、もみじが牧場の材料のことをつぶやく
+	if RANCH_HINTS.has(id) and p.tries == 1 and not ranch_done:
+		note += ("\n\n" if note != "" else "") + "もみじ「%s」" % RANCH_HINTS[id]
 	_show_result(_result_text(r, id, note), _advance)
 
 
@@ -456,14 +474,73 @@ func _advance() -> void:
 # お菓子の出来ぐあい（メインを決める用）。マスターがいちばん上
 func rating(id: String) -> int:
 	var p: Dictionary = prog[id]
-	if p.master:
-		return 20
 	var best := 0
-	for i in 3:
-		var lv: String = LV_ORDER[i]
-		if p.best.has(lv) and int(p.best[lv]) > 0:
-			best = maxi(best, i * 3 + int(p.best[lv]))
+	if p.master:
+		best = 20
+	else:
+		for i in 3:
+			var lv: String = LV_ORDER[i]
+			if p.best.has(lv) and int(p.best[lv]) > 0:
+				best = maxi(best, i * 3 + int(p.best[lv]))
+	# 牧場の材料で1段アップ（作ったことがあるお菓子だけ）
+	if best > 0 and ranch_done and RANCH_NAMES.has(id):
+		best += 1
 	return best
+
+
+func sweet_name(id: String) -> String:
+	if ranch_done and RANCH_NAMES.has(id):
+		return RANCH_NAMES[id]
+	return GAMES[id].name
+
+
+# ---------------- 牧場 ----------------
+
+func ranch() -> void:
+	if ranch_done:
+		log_lines.append("%d日目%s 牧場" % [day, SLOT_NAMES[slot]])
+		_talk([["コマさん", "あ、いらっしゃい！ この前はありがとう。お茶会、楽しみにしてるね"]], _advance)
+		return
+	var lines: Array
+	if ranch_tries == 0:
+		lines = [
+			["コマさん", "いらっしゃい！ …えっ、もみじさんのお茶会の修行？"],
+			["コマさん", "それなら、うちのとれたて卵とはちみつ、使ってみない？"],
+			["コマさん", "かわりに、ちょっとお手伝いしてくれるとうれしいな。今日は卵がたくさんで、手が足りなくて…"],
+		]
+	else:
+		lines = [["コマさん", "また来てくれたの？ じゃあ、もう一回お願いしようかな"]]
+	lines.append(["コマさん", "卵を大きさでわけて、かごに入れてね。ひびが入ってるのは、まん中の箱。最後に帳簿もつけるよ"])
+	_talk(lines, _play_help)
+
+
+func _play_help() -> void:
+	if is_instance_valid(screen):
+		screen.queue_free()
+	game = HELP.new()
+	game.setup()
+	game.finished.connect(_on_help)
+	add_child(game)
+
+
+func _on_help(r: Dictionary) -> void:
+	if is_instance_valid(game):
+		game.queue_free()
+	if mode == "test":
+		_show_result("お手伝い\n\n" + "\n".join(r.lines) + "\n\n" + ("成功！" if r.success else "失敗…"), _test_menu)
+		return
+	ranch_tries += 1
+	log_lines.append("%d日目%s 牧場のお手伝い（%s）" % [day, SLOT_NAMES[slot], "成功" if r.success else "失敗"])
+	var lines: Array = [["", "\n".join(r.lines)]]
+	if r.success:
+		ranch_done = true
+		lines.append(["コマさん", "ありがとう、すっごく助かった！ 約束どおり、卵とはちみつ、持っていって"])
+		lines.append(["", "とれたての卵とはちみつをもらった！\nお団子とおせんべいが、もっとおいしくなりそう"])
+		lines.append(["コマさん", "お茶会かあ…わたしも行っていい？"])
+	else:
+		lines.append(["コマさん", "ありがとう、助かったよ。…あれ、帳簿の数がちょっと合わないかも"])
+		lines.append(["コマさん", "よかったら、また手伝いに来てくれる？"])
+	_talk(lines, _advance)
 
 
 func masters() -> int:
@@ -512,7 +589,7 @@ func _party_talk(main: String) -> void:
 	if main == "":
 		lines.append(["もみじ", "今日のお菓子は、わたしが用意しておきましたよ"])
 	else:
-		lines.append(["もみじ", "今日のメインは、あなたの作った%sです" % GAMES[main].name])
+		lines.append(["もみじ", "今日のメインは、あなたの作った%sです" % sweet_name(main)])
 	# お客さんの反応（仮）。来てくれる人数はマスターの数で変える
 	var n := clampi(2 + m, 2, GUESTS.size())
 	for i in n:
@@ -526,6 +603,11 @@ func _party_talk(main: String) -> void:
 		elif fav != "brew" and prog[fav].master:
 			says = "%sもあったらうれしかったな" % GAMES[fav].name
 		lines.append([g.name, says])
+	if ranch_done:
+		var koma := "わあ、うちの卵とはちみつ、ちゃんとお菓子になってる！"
+		if main == "senbei" or main == "dango":
+			koma = "この%s、うちの材料なんだよ！ ふふ、うれしいなあ" % sweet_name(main)
+		lines.append(["コマさん", koma])
 	if imo_joined:
 		var said := "お兄ちゃんが作ったの？ …ふーん。うん、おいしい"
 		if main == "dango":
@@ -543,6 +625,12 @@ func _summary() -> void:
 	var v := _vbox(80, 10)
 	v.add_child(_label("おしまい（仮）", 44, BROWN))
 	v.add_child(_label("マスター %d / 5" % masters(), 34))
+	var extra: Array = []
+	if imo_joined:
+		extra.append("妹ぐま")
+	if ranch_done:
+		extra.append("コマさん")
+	v.add_child(_label("来てくれた人（寄り道）: %s" % ("、".join(extra) if extra.size() > 0 else "なし"), 26))
 	for id in ORDER:
 		v.add_child(_label("%s：%s（%d回）" % [GAMES[id].name, _status(id), prog[id].tries], 26))
 	v.add_child(_label("―― 7日間の記録 ――", 26, BROWN))
@@ -563,6 +651,9 @@ func _test_menu() -> void:
 		var b := _button(GAMES[id].name, 30, 92)
 		b.pressed.connect(_choose_level.bind(id))
 		v.add_child(b)
+	var h := _button("牧場のお手伝い", 30, 92)
+	h.pressed.connect(_play_help)
+	v.add_child(h)
 	var back := _button("タイトルへ", 28, 80)
 	back.pressed.connect(_title)
 	v.add_child(back)
