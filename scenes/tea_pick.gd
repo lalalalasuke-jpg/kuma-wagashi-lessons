@@ -10,17 +10,17 @@ const H := 1280
 const ROWS := [470.0, 690.0, 910.0]          # 茂みの列（上のふち）
 const BASKET := Vector2(600, 1150)
 # time: 秒 / slots: 同時に出る数 / bud: 新芽の割合 / size: 新芽の大きさ / life: 新芽が出ている秒数
-# old: 古い葉の色 / bud_col: 新芽の色 / sway: 風でゆれる / stars: ★1,★2,★3 に要る数
+# olds: 出てくる古い葉の形（one 1枚 / two 2枚 / same 新芽と同じ形） / old: 古い葉の色 / bud_col: 新芽の色 / sway: 風でゆれる / stars: ★1,★2,★3 に要る数
 const LEVELS := {
 	"easy":   {"name": "やさしい", "time": 30.0, "slots": 6, "bud": 0.8, "size": 1.15, "life": 6.0,
-		"old": Color("2f6b34"), "bud_col": Color("b5e06a"), "sway": 0.0, "stars": [6, 10, 14]},
+		"old": Color("2f6b34"), "bud_col": Color("b5e06a"), "sway": 0.0, "stars": [6, 10, 14], "olds": ["one"]},
 	"normal": {"name": "ふつう", "time": 30.0, "slots": 8, "bud": 0.6, "size": 1.0, "life": 5.0,
-		"old": Color("3d7a3a"), "bud_col": Color("a9d862"), "sway": 0.0, "stars": [8, 13, 18]},
+		"old": Color("3d7a3a"), "bud_col": Color("a9d862"), "sway": 0.0, "stars": [8, 13, 18], "olds": ["one", "two"]},
 	"hard":   {"name": "むずかしい", "time": 30.0, "slots": 9, "bud": 0.5, "size": 0.85, "life": 4.0,
-		"old": Color("5c9a46"), "bud_col": Color("9ccf58"), "sway": 10.0, "stars": [10, 15, 20]},
+		"old": Color("5c9a46"), "bud_col": Color("9ccf58"), "sway": 10.0, "stars": [10, 15, 20], "olds": ["one", "two", "same"]},
 	"exam":   {"name": "マスター試験", "time": 30.0, "slots": 9, "bud": 0.5, "size": 0.85, "life": 3.6,
 		"old": Color("5c9a46"), "bud_col": Color("9ccf58"), "sway": 12.0, "stars": [10, 15, 20],
-		"pass": 18, "max_miss": 2},
+		"pass": 18, "max_miss": 2, "olds": ["one", "two", "same"]},
 }
 
 var FONT: Font = load("res://fonts/NotoSansJP-Subset.ttf")
@@ -95,7 +95,8 @@ func _spawn(delay: float) -> void:
 			var life: float = P.life * rng.randf_range(0.85, 1.2)
 			if not is_bud:
 				life *= 1.3
-			items.append({"pos": pos, "bud": is_bud, "t": -delay, "life": life,
+			var shape: String = "" if is_bud else P.olds[rng.randi() % P.olds.size()]
+			items.append({"pos": pos, "bud": is_bud, "shape": shape, "t": -delay, "life": life,
 				"phase": rng.randf() * TAU, "gone": false})
 			return
 
@@ -120,7 +121,7 @@ func tap(p: Vector2) -> void:
 		if it.t < 0.0:
 			continue
 		var d: float = (it.pos + _sway(it)).distance_to(p)
-		var r: float = 44.0 * (P.size if it.bud else 1.0)
+		var r: float = 44.0 * (1.0 if it.shape == "one" else P.size)
 		if d < r and d < best_d:
 			best = it
 			best_d = d
@@ -133,7 +134,7 @@ func tap(p: Vector2) -> void:
 		fx.append({"pos": at, "t": 0.0, "kind": "bud"})
 	else:
 		miss += 1
-		fx.append({"pos": at, "t": 0.0, "kind": "miss"})
+		fx.append({"pos": at, "t": 0.0, "kind": "miss", "shape": best.shape, "phase": best.phase})
 
 
 func stars() -> int:
@@ -182,7 +183,7 @@ func _draw() -> void:
 		if it.bud:
 			_draw_bud(p, P.size * grow, a)
 		else:
-			_draw_old(p, grow, a, it.phase)
+			_draw_old(p, grow, a, it.phase, it.shape)
 	# かご
 	_draw_basket()
 	# エフェクト
@@ -193,7 +194,7 @@ func _draw() -> void:
 			_draw_bud(q, P.size * (1.0 - k * 0.5), 1.0 - k * 0.3)
 		else:
 			var q2: Vector2 = f.pos + Vector2(sin(f.t * 40) * 6 * (1 - k), 0)
-			_draw_old(q2, 1.0, 1.0 - k, 0.0)
+			_draw_old(q2, 1.0, 1.0 - k, f.phase, f.shape)
 			_text("×", q2 + Vector2(-14, -30), 40, Color(0.8, 0.3, 0.25, 1.0 - k))
 	_draw_hud()
 
@@ -211,10 +212,11 @@ func _draw_hedge(y: float) -> void:
 	draw_rect(Rect2(0, y + 175, W, 14), Color("c9b98e"))
 
 
-func _draw_bud(p: Vector2, s: float, a: float) -> void:
+func _draw_bud(p: Vector2, s: float, a: float, base := Color(0, 0, 0, 0)) -> void:
 	if s <= 0.01:
 		return
-	var col: Color = P.bud_col
+	var is_bud := base.a == 0.0
+	var col: Color = P.bud_col if is_bud else base
 	col.a = a
 	var line := Color(0.25, 0.4, 0.15, a)
 	# 茎
@@ -223,17 +225,27 @@ func _draw_bud(p: Vector2, s: float, a: float) -> void:
 	_leaf(p + Vector2(-14, 6) * s, Vector2(-1, -0.4), 16 * s, 9 * s, col, line)
 	_leaf(p + Vector2(14, 0) * s, Vector2(1, -0.5), 16 * s, 9 * s, col, line)
 	# 一芯（先っぽ）
-	_leaf(p + Vector2(0, -20) * s, Vector2(0, -1), 15 * s, 7 * s, col.lightened(0.15), line)
+	_leaf(p + Vector2(0, -20) * s, Vector2(0, -1), 15 * s, 7 * s, col.lightened(0.15 if is_bud else 0.05), line)
+	if not is_bud:
+		return
 	# きらっ
 	draw_circle(p + Vector2(6, -30) * s, 3 * s, Color(1, 1, 0.9, 0.9 * a))
 
 
-func _draw_old(p: Vector2, s: float, a: float, ph: float) -> void:
+func _draw_old(p: Vector2, s: float, a: float, ph: float, shape: String) -> void:
 	if s <= 0.01:
 		return
 	var col: Color = P.old
 	col.a = a
 	var line := Color(0.15, 0.3, 0.12, a)
+	if shape == "same":   # 新芽と同じ形、色だけ濃い（育ちすぎた芽）
+		_draw_bud(p, P.size * s, a, col)
+		return
+	if shape == "two":    # 2枚の葉
+		draw_line(p + Vector2(0, 16) * s, p + Vector2(0, -4) * s, line, 3 * s)
+		_leaf(p + Vector2(-15, -2) * s, Vector2(-1, -0.7), 20 * s, 11 * s, col, line)
+		_leaf(p + Vector2(15, -6) * s, Vector2(1, -0.8), 20 * s, 11 * s, col, line)
+		return
 	var dir := Vector2(cos(ph), -0.6).normalized()
 	_leaf(p, dir, 26 * s, 14 * s, col, line)
 
