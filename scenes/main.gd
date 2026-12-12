@@ -933,36 +933,29 @@ func _way_home() -> void:
 	kame_seen += 1
 	_clear()
 	_hud()
-	var road := ColorRect.new()
-	road.color = Color("e6d3ae")
-	road.position = Vector2(0, 520)
-	road.size = Vector2(720, 260)
-	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(road)
-	for y in [380, 800]:
-		var grass := ColorRect.new()
-		grass.color = Color("b9d39a")
-		grass.position = Vector2(0, y)
-		grass.size = Vector2(720, 140)
-		grass.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		screen.add_child(grass)
-	var v := _vbox(170, 12)
+	# 背景（お店を背にした、坂の下の景色）
+	var bgr := TextureRect.new()
+	bgr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bgr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bgr.texture = load("res://art/bg/way_home.jpg")
+	bgr.position = Vector2(0, BG_Y)
+	bgr.size = Vector2(720, 540)
+	bgr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(bgr)
+	var v := _vbox(125, 8)
 	v.add_child(_label("帰り道", 40, BROWN))
 	var msg := "どこからか、いいお茶の香りがする…\nだれかいるのかな？"
 	if kame_seen > 1:
 		msg = "また、あのお茶の香り…\n道のどこかに、だれかいる気がする"
 	v.add_child(_label(msg, 28, Color("6a5040")))
-	# 小さな人影（絵ができるまでは札）
-	var who := Button.new()
-	who.text = "（だれか）"
-	who.flat = true
-	who.add_theme_font_size_override("font_size", 20)
-	who.add_theme_color_override("font_color", Color("7a8a6a"))
-	who.add_theme_color_override("font_hover_color", Color("5a6a4a"))
-	who.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var spots := [Vector2(560, 820), Vector2(40, 420), Vector2(520, 410), Vector2(60, 860)]
+	# 茶の木のあいだに、小さなカメのおじいさん（タップでイベント）。見かけるたびに場所が変わる
+	var who := TextureButton.new()
+	who.texture_normal = load("res://art/ch/kame.png")
+	who.ignore_texture_size = true
+	who.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	who.size = Vector2(66, 96)
+	var spots := [Vector2(612, 650), Vector2(24, 700), Vector2(470, 610), Vector2(170, 720)]
 	who.position = spots[(kame_seen - 1) % spots.size()]
-	who.size = Vector2(120, 70)
 	who.name = "kame"
 	who.pressed.connect(_kame_event)
 	screen.add_child(who)
