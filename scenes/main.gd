@@ -65,6 +65,10 @@ var decor: Array = []       # 当たった飾りの名前（かぶりもその�
 var warabi := ""            # できたわらび餅（"" はまだ）
 var warabi_step := 0
 var warabi_miss := 0
+# 隠し師匠（カメのおじいさん）: お茶をいれるをマスターしたあと、★3のおいしいお茶をいれた帰り道に現れる
+var kame_met := false
+var kame_seen := 0          # 帰り道で見かけた回数
+var daifuku := ""           # ひみつの大福のできばえ（"" はまだ）
 var talk_lines: Array = []
 var talk_i := 0
 var talk_cb: Callable
@@ -259,6 +263,9 @@ func new_game() -> void:
 	oripa_started = false
 	decor.clear()
 	warabi = ""
+	kame_met = false
+	kame_seen = 0
+	daifuku = ""
 	imo_signals = 0
 	# 前半（2〜4日目）と後半（5〜6日目）に1回ずつ、午前か午後
 	imo_slots = [(randi_range(2, 4) - 1) * 2 + randi_range(0, 1),
@@ -356,9 +363,6 @@ func _select() -> void:
 	var c := _button("喫茶店", 28)
 	c.pressed.connect(cafe)
 	v.add_child(c)
-	var d := _button("ほかの寄り道（準備中）", 28)
-	d.pressed.connect(_detour)
-	v.add_child(d)
 	var m := 0
 	for id in ORDER:
 		if prog[id].master:
@@ -452,6 +456,10 @@ func _on_finished(r: Dictionary, id: String) -> void:
 	# おせんべい・お団子をはじめて遊んだら、もみじが牧場の材料のことをつぶやく
 	if RANCH_HINTS.has(id) and p.tries == 1 and not ranch_done:
 		note += ("\n\n" if note != "" else "") + "もみじ「%s」" % RANCH_HINTS[id]
+	# おいしいお茶の香りにつられて、帰り道にだれかが…
+	if id == "brew" and p.master and r.stars == 3 and not kame_met:
+		_show_result(_result_text(r, id, note), _way_home)
+		return
 	_show_result(_result_text(r, id, note), _advance)
 
 
@@ -645,6 +653,9 @@ func _party_talk(main: String) -> void:
 		if main == "senbei" or main == "dango":
 			koma = "この%s、うちの材料なんだよ！ ふふ、うれしいなあ" % sweet_name(main)
 		lines.append(["コマさん", koma])
+	if daifuku != "":
+		lines.append(["もみじ", "そして今日は特別に、師匠に教わったひみつの大福も"])
+		lines.append(["カメのおじいさん", "ふぉっふぉ。よい香りのお茶に、よい大福じゃ。もみじ、よいお茶会じゃのう"])
 	if warabi != "":
 		lines.append(["もみじ", "それから、おまけに%sもありますよ" % warabi_name()])
 		lines.append(["うさぎさん", "わあ、わらび餅！ 作ってくれたんですね、うれしいです"])
@@ -658,6 +669,8 @@ func _party_talk(main: String) -> void:
 		if main == "dango":
 			said = "お団子、お兄ちゃんが作ったの？ …まんまるだね。うん、おいしい"
 		lines.append(["妹ぐま", said])
+		if daifuku != "":
+			lines.append(["妹ぐま", "…大福。あんこ、たっぷり。お兄ちゃん、これ、また作って"])
 		lines.append(["ひつじマスター", "すてきなお茶会だったね"])
 	else:
 		lines.append(["ひつじマスター", "すてきなお茶会だったね。そういえば、妹ぐまちゃんが来られなくて残念がってたよ"])
@@ -675,8 +688,11 @@ func _summary() -> void:
 		extra.append("妹ぐま")
 	if ranch_done:
 		extra.append("コマさん")
+	if kame_met:
+		extra.append("カメのおじいさん")
 	v.add_child(_label("来てくれた人（寄り道）: %s" % ("、".join(extra) if extra.size() > 0 else "なし"), 26))
 	v.add_child(_label("おまけ: %s　／　飾り: %dこ" % [warabi_name() if warabi != "" else "なし", decor.size()], 26))
+	v.add_child(_label("隠し師匠: %s" % ("カメのおじいさん（ひみつの大福）" if kame_met else "？？？"), 26))
 	for id in ORDER:
 		v.add_child(_label("%s：%s（%d回）" % [GAMES[id].name, _status(id), prog[id].tries], 26))
 	v.add_child(_label("―― 7日間の記録 ――", 26, BROWN))
@@ -697,6 +713,9 @@ func _test_menu() -> void:
 		var b := _button(GAMES[id].name, 30, 92)
 		b.pressed.connect(_choose_level.bind(id))
 		v.add_child(b)
+	var df := _button("ひみつの大福", 30, 92)
+	df.pressed.connect(_play_daifuku)
+	v.add_child(df)
 	var h := _button("牧場のお手伝い", 30, 92)
 	h.pressed.connect(_play_help)
 	v.add_child(h)
@@ -884,3 +903,96 @@ func _warabi_done() -> void:
 # お茶会のときの名前（牧場のはちみつがあれば、はちみつがけ）
 func warabi_name() -> String:
 	return "はちみつがけのわらび餅" if ranch_done else "きなこのわらび餅"
+
+
+# ---------------- 隠し師匠（カメのおじいさん） ----------------
+
+const DAIFUKU := preload("res://scenes/daifuku.gd")
+
+
+# 帰り道。道のすみの小さな人影をタップするとイベント。タップせずに帰ると何も起きない
+func _way_home() -> void:
+	kame_seen += 1
+	_clear()
+	_hud()
+	var road := ColorRect.new()
+	road.color = Color("e6d3ae")
+	road.position = Vector2(0, 520)
+	road.size = Vector2(720, 260)
+	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(road)
+	for y in [380, 800]:
+		var grass := ColorRect.new()
+		grass.color = Color("b9d39a")
+		grass.position = Vector2(0, y)
+		grass.size = Vector2(720, 140)
+		grass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		screen.add_child(grass)
+	var v := _vbox(170, 12)
+	v.add_child(_label("帰り道", 40, BROWN))
+	var msg := "どこからか、いいお茶の香りがする…\nだれかいるのかな？"
+	if kame_seen > 1:
+		msg = "また、あのお茶の香り…\n道のどこかに、だれかいる気がする"
+	v.add_child(_label(msg, 28, Color("6a5040")))
+	# 小さな人影（絵ができるまでは札）
+	var who := Button.new()
+	who.text = "（だれか）"
+	who.flat = true
+	who.add_theme_font_size_override("font_size", 20)
+	who.add_theme_color_override("font_color", Color("7a8a6a"))
+	who.add_theme_color_override("font_hover_color", Color("5a6a4a"))
+	who.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var spots := [Vector2(560, 820), Vector2(40, 420), Vector2(520, 410), Vector2(60, 860)]
+	who.position = spots[(kame_seen - 1) % spots.size()]
+	who.size = Vector2(120, 70)
+	who.name = "kame"
+	who.pressed.connect(_kame_event)
+	screen.add_child(who)
+	var home := _button("お家に帰る", 30)
+	home.position = Vector2(60, 1060)
+	home.pressed.connect(_advance)
+	screen.add_child(home)
+
+
+func _kame_event() -> void:
+	kame_met = true
+	log_lines.append("%d日目%s 帰り道でカメのおじいさんに出会った" % [day, SLOT_NAMES[slot]])
+	_talk([
+		["カメのおじいさん", "おや…いいお茶の香りがすると思うたら、おまえさんじゃったか"],
+		["カメのおじいさん", "香りにつられて歩いておったら、すっかり道に迷ってしまってのう。坂の上のお茶屋さんを知らんかね？"],
+		["", "おじいさんを、もみじさんのお店まで案内した"],
+		["もみじ", "おかえりなさい…えっ。し、師匠！？"],
+		["カメのおじいさん", "ふぉっふぉ、もみじか。りっぱなお店になったのう"],
+		["もみじ", "わたしの昔のお師匠さんなんです。お茶も和菓子も、ぜんぶ師匠に教わったんですよ"],
+		["カメのおじいさん", "案内してくれたお礼じゃ。わしのひみつの大福、教えてしんぜよう"],
+		["カメのおじいさん", "おもちの端を、まん中のあんこへ。やさしく、まあるく包むんじゃ"],
+	], _play_daifuku)
+
+
+func _play_daifuku() -> void:
+	if is_instance_valid(screen):
+		screen.queue_free()
+	game = DAIFUKU.new()
+	game.setup()
+	game.finished.connect(_on_daifuku)
+	add_child(game)
+
+
+func _on_daifuku(r: Dictionary) -> void:
+	if is_instance_valid(game):
+		game.queue_free()
+	var text := "ひみつの大福\n\n" + "\n".join(r.lines) + "\n\n" + "★".repeat(r.stars) + "☆".repeat(3 - r.stars)
+	if mode == "test":
+		_show_result(text, _test_menu)
+		return
+	daifuku = ["", "ちょっといびつだけど、おいしい", "ふっくらおいしい", "まんまるできれいな"][r.stars]
+	var praise := "うむ、はじめてにしては上出来じゃ"
+	if r.stars == 3:
+		praise = "ほう…見事な手つきじゃ。もみじの若いころより上手かもしれんのう"
+	_talk([
+		["", "\n".join(r.lines)],
+		["カメのおじいさん", praise],
+		["もみじ", "師匠…！ もう"],
+		["カメのおじいさん", "ふぉっふぉ。お茶会があるそうじゃな。わしも寄らせてもらおうかの"],
+		["", "%s、ひみつの大福ができた！\n（お茶会に出せる。カメのおじいさんも来てくれる）" % daifuku],
+	], _advance)
