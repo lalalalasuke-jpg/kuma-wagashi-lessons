@@ -621,11 +621,48 @@ func _summary() -> void:
 	v.add_child(_label("隠し師匠: %s" % ("カメのおじいさん（ひみつの大福）" if kame_met else "？？？"), 26))
 	for id in ORDER:
 		v.add_child(_label("%s：%s（%d回）" % [GAMES[id].name, _status(id), prog[id].tries], 26))
-	v.add_child(_label("―― 7日間の記録 ――", 26, BROWN))
-	v.add_child(_label("\n".join(log_lines), 20, Color("6a5040")))
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, 20)
+	v.add_child(sp)
+	var lb := _button("7日間の記録を見る", 30)
+	lb.pressed.connect(_show_log)
+	v.add_child(lb)
 	var b := _button("タイトルへ", 30)
 	b.pressed.connect(_title)
 	v.add_child(b)
+
+
+# 7日間の記録（ポップアップ）。うしろを暗くして、とじるで消す
+func _show_log() -> void:
+	var pop := Control.new()
+	pop.name = "log_popup"
+	pop.size = Vector2(720, 1280)
+	screen.add_child(pop)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.size = Vector2(720, 1280)
+	pop.add_child(dim)       # うしろのボタンを押せないようにする
+	var panel := Panel.new()
+	panel.position = Vector2(30, 90)
+	panel.size = Vector2(660, 1100)
+	var st := _sbox(Color(1, 0.98, 0.94), BROWN)
+	st.set_border_width_all(4)
+	panel.add_theme_stylebox_override("panel", st)
+	pop.add_child(panel)
+	var title := _label("7日間の記録", 36, BROWN)
+	title.position = Vector2(60, 120)
+	pop.add_child(title)
+	var body := _label("\n".join(log_lines), 25, Color("5a4030"))
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	body.add_theme_constant_override("line_spacing", 6)
+	body.position = Vector2(70, 200)
+	body.custom_minimum_size = Vector2(580, 0)
+	pop.add_child(body)
+	var close := _button("とじる", 30)
+	close.position = Vector2(60, 1060)
+	close.custom_minimum_size = Vector2(600, 96)
+	close.pressed.connect(pop.queue_free)
+	pop.add_child(close)
 
 
 # ---------------- 修行だけ遊ぶ（テスト） ----------------
