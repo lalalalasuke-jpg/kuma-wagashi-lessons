@@ -11,6 +11,8 @@ const GAMES := {
 		"hint": "もみじ「見本をよーく見て。色と、花びらの切れ目と、まん中の花芯ですよ」"},
 	"senbei": {"name": "おせんべい", "script": preload("res://scenes/senbei.gd"),
 		"hint": "もみじ「きつね色になったら、くるっと。仕上げはお醤油をぬりぬり、ですよ」"},
+	"brew": {"name": "お茶をいれる", "script": preload("res://scenes/tea_brew.gd"),
+		"hint": "もみじ「お茶によって、ちょうどいいお湯の温度がちがうんですよ」"},
 }
 const LV_ORDER := ["easy", "normal", "hard", "exam"]
 var FONT: Font = load("res://fonts/NotoSansJP-Subset.ttf")
