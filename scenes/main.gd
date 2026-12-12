@@ -7,6 +7,8 @@ const GAMES := {
 		"hint": "もみじ「新芽だけを、やさしく摘んでくださいね。先っぽの芯と、葉っぱ2枚。『一芯二葉』っていうんですよ」"},
 	"dango": {"name": "お団子", "script": preload("res://scenes/dango.gd"),
 		"hint": "もみじ「生地はくるくる、まんまるに。串はまっすぐ、まん中に刺してくださいね」"},
+	"neri": {"name": "練り切り", "script": preload("res://scenes/nerikiri.gd"),
+		"hint": "もみじ「見本をよーく見て。色と、花びらの切れ目と、まん中の花芯ですよ」"},
 }
 const LV_ORDER := ["easy", "normal", "hard", "exam"]
 var FONT: Font = load("res://fonts/NotoSansJP-Subset.ttf")
@@ -29,7 +31,7 @@ func _ready() -> void:
 	bg.name = "bg"
 	ui.add_child(bg)
 
-	menu = _box(120)
+	menu = _box(40)
 	menu.add_child(_label("修行の試作", 48))
 	for id in GAMES:
 		var g: Dictionary = GAMES[id]
@@ -59,7 +61,7 @@ func _box(y: float) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.position = Vector2(60, y)
 	v.size = Vector2(600, 0)
-	v.add_theme_constant_override("separation", 18)
+	v.add_theme_constant_override("separation", 12)
 	ui.add_child(v)
 	return v
 
