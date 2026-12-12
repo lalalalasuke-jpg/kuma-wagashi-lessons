@@ -226,6 +226,7 @@ const CH_FILES := {
 	"もみじ": "momiji", "マスター": "hitsuji", "ひつじマスター": "hitsuji", "妹ぐま": "imouto",
 	"うさぎ": "usagi", "うさぎ（メッセージ）": "usagi", "コマ": "uma", "たぬき": "tanuki",
 	"ポン吉": "ponkichi", "きつね": "kitsune", "ふくろう": "fukurou", "ららすけ": "kuma",
+	"カメのおじいさん": "kame",
 }
 var ch_cache := {}
 
