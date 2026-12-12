@@ -56,6 +56,14 @@ var imo_signals := 0        # 合図を何回見たか（1回目はわかりや�
 # 牧場: お手伝いに成功すると卵とはちみつ（お団子・おせんべいが1段アップ）＋コマさんがお茶会に来る
 var ranch_done := false
 var ranch_tries := 0
+# カードショップ: はじめて行くと、わらび餅の作り方を教わる＋「お茶会応援オリパ」がはじまる
+# 次の日から毎朝、うさぎさんからメッセージが来て1回引ける。お店に行くと特別にもう1回
+var shop_visits := 0
+var oripa_day := 0          # さいごにメッセージで引いた日（0＝まだ会員じゃない）
+var decor: Array = []       # 当たった飾りの名前（かぶりもそのまま）
+var warabi := ""            # できたわらび餅（"" はまだ）
+var warabi_step := 0
+var warabi_miss := 0
 var talk_lines: Array = []
 var talk_i := 0
 var talk_cb: Callable
@@ -245,6 +253,10 @@ func new_game() -> void:
 	imo_joined = false
 	ranch_done = false
 	ranch_tries = 0
+	shop_visits = 0
+	oripa_day = 0
+	decor.clear()
+	warabi = ""
 	imo_signals = 0
 	# 前半（2〜4日目）と後半（5〜6日目）に1回ずつ、午前か午後
 	imo_slots = [(randi_range(2, 4) - 1) * 2 + randi_range(0, 1),
@@ -262,6 +274,17 @@ func new_game() -> void:
 
 
 func _slot_start() -> void:
+	# 朝いちばんに、うさぎさんからオリパのメッセージ
+	if slot == 0 and oripa_day > 0 and oripa_day < day:
+		oripa_day = day
+		var msgs := [
+			"おはようございます！ 今日の応援オリパです。修行、がんばってくださいね",
+			"おはようございます。今日はなにが出るかな？ どうぞ！",
+			"お茶会まで、あと%d日ですね。今日の1枚、引いてください！" % (DAYS - day + 1),
+			"おはようございます！ 店長もお茶会、楽しみにしてるそうですよ。今日の1枚です",
+		]
+		_oripa("うさぎさんからメッセージ", msgs[day % msgs.size()], _slot_start)
+		return
 	if day == 1 and slot == 0:
 		_talk([["もみじ", "まずはお茶摘みから。お茶会で使うお茶っ葉を、いっしょに摘みに行きましょう"]],
 			_choose_level.bind("tea"))
@@ -313,6 +336,9 @@ func _select() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 16)
 	v.add_child(sp)
+	var k := _button("カードショップ", 28)
+	k.pressed.connect(shop)
+	v.add_child(k)
 	var r := _button("コマさんの牧場", 28)
 	r.pressed.connect(ranch)
 	v.add_child(r)
@@ -608,6 +634,14 @@ func _party_talk(main: String) -> void:
 		if main == "senbei" or main == "dango":
 			koma = "この%s、うちの材料なんだよ！ ふふ、うれしいなあ" % sweet_name(main)
 		lines.append(["コマさん", koma])
+	if warabi != "":
+		lines.append(["もみじ", "それから、おまけに%sもありますよ" % warabi_name()])
+		lines.append(["うさぎさん", "わあ、わらび餅！ 作ってくれたんですね、うれしいです"])
+	var top := best_decor()
+	if top != "":
+		var others := decor.size() - 1
+		lines.append(["", "お店には、応援オリパで当たった飾りがならんでいる（%dこ）" % decor.size() if others > 0 else "お店には、応援オリパで当たった%sがかざってある" % top])
+		lines.append(["うさぎさん", "あっ、%s！ それ、応援オリパのいちばんいいのですよ" % top if decor_rank(top) >= 3 else "%s、かざってくれたんですね！" % top])
 	if imo_joined:
 		var said := "お兄ちゃんが作ったの？ …ふーん。うん、おいしい"
 		if main == "dango":
@@ -631,6 +665,7 @@ func _summary() -> void:
 	if ranch_done:
 		extra.append("コマさん")
 	v.add_child(_label("来てくれた人（寄り道）: %s" % ("、".join(extra) if extra.size() > 0 else "なし"), 26))
+	v.add_child(_label("おまけ: %s　／　飾り: %dこ" % [warabi_name() if warabi != "" else "なし", decor.size()], 26))
 	for id in ORDER:
 		v.add_child(_label("%s：%s（%d回）" % [GAMES[id].name, _status(id), prog[id].tries], 26))
 	v.add_child(_label("―― 7日間の記録 ――", 26, BROWN))
@@ -663,3 +698,173 @@ func _test_menu() -> void:
 func _start(id: String, lv: String) -> void:
 	mode = "test"
 	_play(id, lv)
+
+
+# ---------------- カードショップ ----------------
+
+# 飾り（★の数がレア度）。weight は出やすさ
+const DECOR := [
+	{"name": "一輪挿し", "rank": 1, "weight": 22},
+	{"name": "のれん", "rank": 1, "weight": 22},
+	{"name": "風鈴", "rank": 1, "weight": 22},
+	{"name": "ちょうちん", "rank": 2, "weight": 12},
+	{"name": "和傘", "rank": 2, "weight": 12},
+	{"name": "掛け軸", "rank": 3, "weight": 10},
+]
+# わらび餅の手順: [正しい手順, まちがい, まちがい]
+const WARABI := [
+	["わらび餅粉と砂糖と水を、よく混ぜる", "わらび餅粉だけを電子レンジに入れる", "わらび餅粉に、きなこを混ぜる"],
+	["電子レンジで1分温める", "電子レンジで10分温める", "冷凍庫で冷やす"],
+	["取り出して混ぜて、もう一度温める", "そのまま置いておく", "取り出して、きなこをかける"],
+	["透明になったら、水で冷やす", "白いうちに、水で冷やす", "熱いまま、手でこねる"],
+	["ちぎって、きなこをかける", "お醤油をかける", "そのままお皿にのせる"],
+]
+
+
+func decor_rank(n: String) -> int:
+	for d in DECOR:
+		if d.name == n:
+			return d.rank
+	return 0
+
+
+func best_decor() -> String:
+	var best := ""
+	for n in decor:
+		if best == "" or decor_rank(n) > decor_rank(best):
+			best = n
+	return best
+
+
+func pull_decor() -> Dictionary:
+	var total := 0
+	for d in DECOR:
+		total += int(d.weight)
+	var x := randi() % total
+	for d in DECOR:
+		x -= int(d.weight)
+		if x < 0:
+			return d
+	return DECOR[0]
+
+
+func shop() -> void:
+	shop_visits += 1
+	if shop_visits == 1:
+		oripa_day = day
+		log_lines.append("%d日目%s カードショップ（わらび餅・応援オリパ）" % [day, SLOT_NAMES[slot]])
+		_talk([
+			["うさぎさん", "いらっしゃいませ！ …えっ、もみじさんのお店でお茶会の修行を？"],
+			["うさぎさん", "それなら、お家でもかんたんに作れる和菓子、教えちゃいます。電子レンジで作るわらび餅です！"],
+			["うさぎさん", "わらび餅粉と砂糖と水をよく混ぜて、レンジで1分。取り出して混ぜて、もう一度。透明になったら水で冷やして、ちぎってきなこ！"],
+			["うさぎさん", "それと…じゃーん。お茶会を応援したくて、特別なオリパを作ったんです。当たるのは、お茶会の飾りですよ"],
+			["うさぎさん", "明日から毎朝、メッセージで1回ずつ引かせてあげますね。今日は来てくれたので、さっそく1回どうぞ！"],
+		], _oripa.bind("カードショップ", "お茶会応援オリパ、記念の1回目です！", _warabi_start))
+	else:
+		log_lines.append("%d日目%s カードショップ" % [day, SLOT_NAMES[slot]])
+		_talk([
+			["うさぎさん", "いらっしゃいませ！ 修行、順調ですか？"],
+			["うさぎさん", "お店まで来てくれたので…特別ですよ。応援オリパ、もう1回どうぞ！"],
+		], _oripa.bind("カードショップ", "お店に来てくれたお礼の1回です", _advance))
+
+
+# オリパを1回引く画面。カードをタップでめくる → つぎへ で cb
+func _oripa(head: String, msg: String, cb: Callable) -> void:
+	_clear()
+	_hud()
+	var v := _vbox(150, 18)
+	v.add_child(_label(head, 30, Color("8a6a5a")))
+	var bubble := PanelContainer.new()
+	bubble.custom_minimum_size = Vector2(600, 0)
+	var st := _sbox(Color("ffffff"), Color("c9b79a"))
+	st.content_margin_top = 14
+	st.content_margin_bottom = 14
+	bubble.add_theme_stylebox_override("panel", st)
+	var ml := _label("うさぎさん「%s」" % msg, 28)
+	ml.custom_minimum_size = Vector2(560, 0)
+	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	bubble.add_child(ml)
+	v.add_child(bubble)
+	var card := _button("お茶会応援オリパ\n\n？\n\nタップしてめくる", 34, 520)
+	card.custom_minimum_size = Vector2(600, 520)
+	card.add_theme_stylebox_override("normal", _sbox(Color("8a5a8a"), Color("e0c060")))
+	card.add_theme_stylebox_override("hover", _sbox(Color("9a6a9a"), Color("e0c060")))
+	card.add_theme_stylebox_override("pressed", _sbox(Color("7a4a7a"), Color("e0c060")))
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		card.add_theme_color_override(k, Color("fff6e0"))
+	v.add_child(card)
+	var next := _button("つぎへ", 30)
+	next.visible = false
+	next.pressed.connect(cb)
+	v.add_child(next)
+	card.pressed.connect(_flip.bind(card, next))
+
+
+func _flip(card: Button, next: Button) -> void:
+	if next.visible:
+		return
+	var d := pull_decor()
+	var n: String = d.name
+	var rank: int = d.rank
+	var dup := decor.has(n)
+	decor.append(n)
+	var rare: String = ["", "", "レア！", "すごくレア！！"][rank]
+	card.text = "%s\n\n%s\n\n%s%s" % ["★".repeat(rank), n, rare, "\n（もう持ってる。かざる数がふえた）" if dup else ""]
+	var col: Color = [Color("fff3dc"), Color("fff3dc"), Color("dcefff"), Color("fff0b0")][rank]
+	card.add_theme_stylebox_override("normal", _sbox(col, Color("e0c060")))
+	card.add_theme_stylebox_override("hover", _sbox(col, Color("e0c060")))
+	card.add_theme_stylebox_override("pressed", _sbox(col, Color("e0c060")))
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		card.add_theme_color_override(k, INK)
+	next.visible = true
+
+
+# お家でわらび餅。「次はどうする？」を3択で5回
+func _warabi_start() -> void:
+	warabi_step = 0
+	warabi_miss = 0
+	_talk([["", "お家に帰って、さっそくわらび餅を作ってみよう"]], _warabi_q)
+
+
+func _warabi_q() -> void:
+	_clear()
+	_hud()
+	var v := _vbox(170, 16)
+	v.add_child(_label("わらび餅づくり（%d / %d）" % [warabi_step + 1, WARABI.size()], 36, BROWN))
+	v.add_child(_label("次はどうする？", 32))
+	var note := _label("", 26, Color("b0584a"))
+	var opts: Array = WARABI[warabi_step].duplicate()
+	opts.shuffle()
+	for o in opts:
+		var b := _button(o, 26, 96)
+		b.pressed.connect(_warabi_pick.bind(o, b, note))
+		v.add_child(b)
+	v.add_child(note)
+
+
+func _warabi_pick(o: String, b: Button, note: Label) -> void:
+	if o == WARABI[warabi_step][0]:
+		warabi_step += 1
+		if warabi_step >= WARABI.size():
+			_warabi_done()
+		else:
+			_warabi_q()
+	else:
+		warabi_miss += 1
+		b.disabled = true
+		note.text = "あれ？ うさぎさん、なんて言ってたっけ…"
+
+
+func _warabi_done() -> void:
+	var how := "ぷるぷるで透明な"
+	if warabi_miss >= 3:
+		how = "ちょっとかためだけど、おいしい"
+	elif warabi_miss >= 1:
+		how = "もちもちの"
+	warabi = how
+	_talk([["", "%sわらび餅ができた！" % how], ["", "（お茶会に、おまけで出せる）"]], _advance)
+
+
+# お茶会のときの名前（牧場のはちみつがあれば、はちみつがけ）
+func warabi_name() -> String:
+	return "はちみつがけのわらび餅" if ranch_done else "きなこのわらび餅"
