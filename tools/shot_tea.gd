@@ -34,7 +34,7 @@ func _initialize() -> void:
 		quit()
 		return
 	for lv in ["normal", "hard"]:
-		m._start(lv)
+		m._start("tea", lv)
 		await create_timer(1.0).timeout
 		await shot("tea_count_" + lv)
 		await create_timer(4.5).timeout
@@ -58,7 +58,7 @@ func sim() -> void:
 	rng.seed = 1
 	for lv in ["easy", "normal", "hard", "exam"]:
 		for who in [["のんびりな人", 1.6, 0.12], ["ふつうの人", 1.1, 0.08], ["うまい人", 0.75, 0.04]]:
-			m._start(lv)
+			m._start("tea", lv)
 			var g = m.game
 			bot(g, who[1], who[2], rng)
 			while g.state != "done":

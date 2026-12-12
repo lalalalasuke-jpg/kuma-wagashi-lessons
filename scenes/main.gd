@@ -1,8 +1,14 @@
 extends Node2D
-# いまは「お茶摘み」の試作を遊ぶための仮の画面。
-# 難易度をえらぶ → 遊ぶ → 結果 → もどる。あとで 午前/午後×7日 の本編に置きかえる。
+# いまは修行（ミニゲーム）の試作を遊ぶための仮の画面。
+# 修行と難易度をえらぶ → 遊ぶ → 結果 → もどる。あとで 午前/午後×7日 の本編に置きかえる。
 
-const TeaPick := preload("res://scenes/tea_pick.gd")
+const GAMES := {
+	"tea": {"name": "お茶摘み", "script": preload("res://scenes/tea_pick.gd"),
+		"hint": "もみじ「新芽だけを、やさしく摘んでくださいね。先っぽの芯と、葉っぱ2枚。『一芯二葉』っていうんですよ」"},
+	"dango": {"name": "お団子", "script": preload("res://scenes/dango.gd"),
+		"hint": "もみじ「生地はくるくる、まんまるに。串はまっすぐ、まん中に刺してくださいね」"},
+}
+const LV_ORDER := ["easy", "normal", "hard", "exam"]
 var FONT: Font = load("res://fonts/NotoSansJP-Subset.ttf")
 const INK := Color("3a2a20")
 
@@ -23,18 +29,27 @@ func _ready() -> void:
 	bg.name = "bg"
 	ui.add_child(bg)
 
-	menu = _box(380)
-	menu.add_child(_label("修行　お茶摘み（試作）", 44))
-	menu.add_child(_label("もみじ「新芽だけを、やさしく摘んでくださいね。\n先っぽの芯と、葉っぱ2枚。『一芯二葉』っていうんですよ」", 28))
-	for lv in ["easy", "normal", "hard", "exam"]:
-		var b := _button(TeaPick.LEVELS[lv].name)
-		b.pressed.connect(_start.bind(lv))
-		menu.add_child(b)
+	menu = _box(120)
+	menu.add_child(_label("修行の試作", 48))
+	for id in GAMES:
+		var g: Dictionary = GAMES[id]
+		menu.add_child(_label("―― %s ――" % g.name, 38))
+		menu.add_child(_label(g.hint, 24))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 16)
+		grid.add_theme_constant_override("v_separation", 12)
+		for lv in LV_ORDER:
+			var b := _button(g.script.LEVELS[lv].name)
+			b.pressed.connect(_start.bind(id, lv))
+			grid.add_child(b)
+		menu.add_child(grid)
 
 	result_box = _box(420)
 	result_label = _label("", 34)
 	result_box.add_child(result_label)
 	var again := _button("もどる")
+	again.custom_minimum_size = Vector2(600, 96)
 	again.pressed.connect(_back)
 	result_box.add_child(again)
 	result_box.visible = false
@@ -44,7 +59,7 @@ func _box(y: float) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.position = Vector2(60, y)
 	v.size = Vector2(600, 0)
-	v.add_theme_constant_override("separation", 22)
+	v.add_theme_constant_override("separation", 18)
 	ui.add_child(v)
 	return v
 
@@ -63,31 +78,31 @@ func _label(s: String, size: int) -> Label:
 func _button(s: String) -> Button:
 	var b := Button.new()
 	b.text = s
-	b.custom_minimum_size = Vector2(600, 96)
-	b.add_theme_font_size_override("font_size", 38)
+	b.custom_minimum_size = Vector2(292, 84)
+	b.add_theme_font_size_override("font_size", 34)
 	return b
 
 
-func _start(lv: String) -> void:
+func _start(id: String, lv: String) -> void:
 	menu.visible = false
 	ui.get_node("bg").visible = false
-	game = TeaPick.new()
+	game = GAMES[id].script.new()
 	game.setup(lv)
-	game.finished.connect(_on_finished)
+	game.finished.connect(_on_finished.bind(id))
 	add_child(game)
 
 
-func _on_finished(r: Dictionary) -> void:
-	var s := "%s\n\n摘んだ新芽 %d こ\nミス %d 回\n\n%s" % [
-		TeaPick.LEVELS[r.level].name, r.picked, r.miss, "★".repeat(r.stars) + "☆".repeat(3 - r.stars)]
+func _on_finished(r: Dictionary, id: String) -> void:
+	var s := "%s（%s）\n\n" % [GAMES[id].name, GAMES[id].script.LEVELS[r.level].name]
+	s += "\n".join(r.lines)
+	s += "\n\n" + "★".repeat(r.stars) + "☆".repeat(3 - r.stars)
 	if r.has("pass"):
-		s += "\n\n" + ("合格！ お茶摘みマスター" if r.pass else "おしい…不合格")
+		s += "\n\n" + ("合格！ %sマスター" % GAMES[id].name if r.pass else "おしい…不合格")
 	elif r.stars == 3 and r.level != "easy":
 		s += "\n\nマスター試験に挑戦できます"
 	result_label.text = s
 	ui.get_node("bg").visible = true
 	result_box.visible = true
-	await get_tree().create_timer(0.6).timeout
 
 
 func _back() -> void:

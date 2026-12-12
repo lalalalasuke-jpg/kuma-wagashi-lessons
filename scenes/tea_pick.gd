@@ -150,6 +150,7 @@ func result() -> Dictionary:
 	var r := {"level": level, "picked": picked, "miss": miss, "stars": stars()}
 	if level == "exam":
 		r["pass"] = picked >= P.pass and miss <= P.max_miss
+	r["lines"] = ["摘んだ新芽 %d こ" % picked, "ミス %d 回" % miss]
 	return r
 
 
