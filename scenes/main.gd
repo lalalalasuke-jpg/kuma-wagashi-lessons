@@ -9,6 +9,8 @@ const GAMES := {
 		"hint": "もみじ「生地はくるくる、まんまるに。串はまっすぐ、まん中に刺してくださいね」"},
 	"neri": {"name": "練り切り", "script": preload("res://scenes/nerikiri.gd"),
 		"hint": "もみじ「見本をよーく見て。色と、花びらの切れ目と、まん中の花芯ですよ」"},
+	"senbei": {"name": "おせんべい", "script": preload("res://scenes/senbei.gd"),
+		"hint": "もみじ「きつね色になったら、くるっと。仕上げはお醤油をぬりぬり、ですよ」"},
 }
 const LV_ORDER := ["easy", "normal", "hard", "exam"]
 var FONT: Font = load("res://fonts/NotoSansJP-Subset.ttf")
@@ -31,18 +33,18 @@ func _ready() -> void:
 	bg.name = "bg"
 	ui.add_child(bg)
 
-	menu = _box(40)
+	menu = _box(100)
 	menu.add_child(_label("修行の試作", 48))
 	for id in GAMES:
 		var g: Dictionary = GAMES[id]
-		menu.add_child(_label("―― %s ――" % g.name, 38))
-		menu.add_child(_label(g.hint, 24))
+		menu.add_child(_label("―― %s ――" % g.name, 34))
 		var grid := GridContainer.new()
-		grid.columns = 2
+		grid.columns = 4
 		grid.add_theme_constant_override("h_separation", 16)
+		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 12)
 		for lv in LV_ORDER:
-			var b := _button(g.script.LEVELS[lv].name)
+			var b := _button(g.script.LEVELS[lv].name.replace("マスター試験", "試験"))
 			b.pressed.connect(_start.bind(id, lv))
 			grid.add_child(b)
 		menu.add_child(grid)
@@ -80,8 +82,8 @@ func _label(s: String, size: int) -> Label:
 func _button(s: String) -> Button:
 	var b := Button.new()
 	b.text = s
-	b.custom_minimum_size = Vector2(292, 84)
-	b.add_theme_font_size_override("font_size", 34)
+	b.custom_minimum_size = Vector2(138, 84)
+	b.add_theme_font_size_override("font_size", 24)
 	return b
 
 
