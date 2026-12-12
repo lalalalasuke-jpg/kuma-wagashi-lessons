@@ -154,6 +154,7 @@ func drop_into(kind: String) -> void:
 	bins[kind].append(cur)
 	sorted_n += 1
 	var r: Rect2 = _bin(kind).rect
+	Snd.sfx("pick" if ok else "miss")
 	if ok:
 		fx.append({"text": "よし！", "pos": r.position + Vector2(40, -20), "t": 0.0, "col": Color("5a8a3a")})
 	else:
@@ -205,6 +206,7 @@ func _choice_rect(i: int) -> Rect2:
 func _answer(i: int) -> void:
 	var ok: bool = choices[i] == correct_count()
 	answers.append(ok)
+	Snd.sfx("good" if ok else "miss")
 	fx.append({"text": "合ってる！" if ok else "あれ…？", "pos": Vector2(270, 610), "t": 0.0,
 		"col": Color("5a8a3a") if ok else Color("b0584a")})
 	q += 1

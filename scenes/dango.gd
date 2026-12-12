@@ -133,6 +133,7 @@ func drag(p: Vector2) -> void:
 	progress = minf(1.0, progress + d / (TAU * P.turns))
 	if progress >= 1.0:
 		dragging = false
+		Snd.sfx("pon")
 		fx.append({"text": "まんまる！", "pos": DOUGH + Vector2(-80, -110), "t": 0.0, "col": Color("a0522d")})
 		state = "stick"
 		slide_x = 90.0 if rng.randf() < 0.5 else W - 90.0
@@ -156,6 +157,7 @@ func _drop() -> void:
 		pts = 1
 		word = "ちょっとずれた"
 	placed.append({"off": clampf(off, -R * 0.9, R * 0.9), "pts": pts})
+	Snd.grade(pts)
 	fx.append({"text": word, "pos": Vector2(STICK_X + 90, _slot_y(idx)), "t": 0.0,
 		"col": Color("a0522d") if pts >= 2 else Color("8a6a5a")})
 

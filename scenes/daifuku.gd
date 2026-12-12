@@ -109,6 +109,7 @@ func release(p: Vector2) -> void:
 		return
 	var pts := 2 if d <= GOOD else 1
 	folded.append({"i": i, "pts": pts, "end": p})
+	Snd.sfx("pick", 0.85 + 0.05 * folded.size() if pts == 2 else 0.75)
 	if folded.size() >= FLAPS:
 		_done_one()
 
@@ -120,6 +121,7 @@ func _done_one() -> void:
 	made.append(s)
 	var word := "まんまる、きれい！" if s >= FLAPS * 2 - 1 else ("いい感じ！" if s >= FLAPS + 2 else "ちょっといびつ…")
 	fx.append({"text": word, "pos": C + Vector2(-110, -220), "t": 0.0, "col": Color("a0522d")})
+	Snd.grade(3 if s >= FLAPS * 2 - 1 else (2 if s >= FLAPS + 2 else 1))
 	state = "done_one"
 	pause_t = 0.7
 

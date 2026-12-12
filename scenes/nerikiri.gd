@@ -152,14 +152,18 @@ func release(p: Vector2) -> void:
 func pick_color(i: int) -> void:
 	chosen = i
 	score.color = 3 if i == correct else 0
+	Snd.grade(score.color)
 	_say("いい色！" if i == correct else "ちょっと違う色かも…", C + Vector2(-100, -230))
 	state = "cut"
 
 
 func cut(a: float) -> void:
 	cuts.append(wrapf(a, 0.0, TAU))
-	if cuts.size() >= K.petals:
+	if cuts.size() < K.petals:
+		Snd.sfx("pick", 0.8 + 0.06 * cuts.size())
+	else:
 		score.cut = _cut_score()
+		Snd.grade(score.cut)
 		_say(["切れ目がばらばら…", "もう少し", "いい感じ", "きれいにそろった！"][score.cut], C + Vector2(-120, -230))
 		state = "center"
 
@@ -193,6 +197,7 @@ func place_center(p: Vector2) -> void:
 	center = p
 	var d: float = p.distance_to(C) / P.loose
 	score.center = 3 if d < 14 else (2 if d < 28 else (1 if d < 48 else 0))
+	Snd.grade(score.center)
 	_finish()
 
 

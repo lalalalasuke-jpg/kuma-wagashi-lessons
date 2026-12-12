@@ -154,6 +154,8 @@ func flip(c: Dictionary) -> void:
 	else:
 		word = "生焼け…" if c.b < 1.0 else "こげ気味…"
 	_say(word, c.pos + Vector2(-80, -SR - 20), Color("a0522d") if pts >= 2 else Color("6a4a32"))
+	Snd.sfx("sizzle")
+	Snd.grade(pts)
 	_turn(c, pts)
 
 

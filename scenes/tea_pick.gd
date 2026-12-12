@@ -131,9 +131,11 @@ func tap(p: Vector2) -> void:
 	var at: Vector2 = best.pos + _sway(best)
 	if best.bud:
 		picked += 1
+		Snd.sfx("pick", randf_range(0.94, 1.08))
 		fx.append({"pos": at, "t": 0.0, "kind": "bud"})
 	else:
 		miss += 1
+		Snd.sfx("miss")
 		fx.append({"pos": at, "t": 0.0, "kind": "miss", "shape": best.shape, "phase": best.phase})
 
 

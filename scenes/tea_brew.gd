@@ -139,6 +139,7 @@ func press(p: Vector2) -> void:
 func move_to_cup() -> void:
 	moving = 0.6
 	moves += 1
+	Snd.sfx("tap", 0.8)
 
 
 func to_kyusu() -> void:
@@ -148,6 +149,7 @@ func to_kyusu() -> void:
 	if score.temp == 0:
 		word = "熱すぎたかも…" if temp > P.temp else "冷めすぎたかも…"
 	_say("%d℃ " % int(round(temp)) + word, Vector2(120, 420))
+	Snd.grade(score.temp)
 	state = "steep"
 
 
@@ -160,6 +162,7 @@ func _steep_done() -> void:
 	if score.steep <= 1:
 		word = "まだ薄いかな…" if steep < 1.0 else "ちょっと苦いかも…"
 	_say(word, Vector2(220, 420))
+	Snd.grade(score.steep)
 	state = "pour"
 
 
@@ -170,6 +173,7 @@ func _pour_done() -> void:
 	var spread: float = (cups.max() - cups.min()) / P.loose
 	score.pour = 3 if spread <= 0.1 else (2 if spread <= 0.2 else (1 if spread <= 0.35 else 0))
 	_say(["ばらばら…", "もう少し", "いい感じ", "ぴったりそろった！"][score.pour], Vector2(200, 700))
+	Snd.grade(score.pour)
 	_finish()
 
 

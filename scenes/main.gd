@@ -84,7 +84,38 @@ func _ready() -> void:
 	_load_story()
 	ui = CanvasLayer.new()
 	add_child(ui)
+	var top := CanvasLayer.new()
+	top.layer = 5
+	add_child(top)
+	sound_btn = Button.new()
+	sound_btn.text = "♪"
+	sound_btn.position = Vector2(652, 10)
+	sound_btn.size = Vector2(58, 54)
+	sound_btn.add_theme_font_size_override("font_size", 28)
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		sound_btn.add_theme_color_override(k, INK)
+	sound_btn.add_theme_stylebox_override("normal", _sbox(Color(1, 0.95, 0.86, 0.85), ACCENT))
+	sound_btn.add_theme_stylebox_override("hover", _sbox(Color(1, 0.91, 0.76, 0.9), ACCENT))
+	sound_btn.add_theme_stylebox_override("pressed", _sbox(Color(0.96, 0.85, 0.66, 0.9), ACCENT))
+	sound_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	sound_btn.pressed.connect(_toggle_sound)
+	top.add_child(sound_btn)
 	_title()
+
+
+var sound_btn: Button
+
+
+# 修行中は時間のバーとかさならないよう、♪ボタンをかくす
+func _process(_d: float) -> void:
+	if sound_btn:
+		sound_btn.visible = not (is_instance_valid(game) and game.is_inside_tree() and not game.is_queued_for_deletion())
+
+
+func _toggle_sound() -> void:
+	Snd.toggle()
+	sound_btn.text = "♪" if Snd.on else "×"
+	sound_btn.modulate = Color.WHITE if Snd.on else Color(1, 1, 1, 0.55)
 
 
 # ---------------- 画面の部品 ----------------
@@ -137,6 +168,7 @@ func _button(s: String, size := 30, h := 88.0) -> Button:
 	b.add_theme_stylebox_override("pressed", _sbox(Color("f5d9a8"), ACCENT))
 	b.add_theme_stylebox_override("disabled", _sbox(Color("eee6d6"), Color("c9b79a")))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(Snd.sfx.bind("click"))
 	return b
 
 
@@ -222,11 +254,14 @@ func _talk(lines: Array, cb: Callable) -> void:
 func _show_line() -> void:
 	var l: Array = talk_lines[talk_i]
 	var who: String = l[0]
+	if who.ends_with("（メッセージ）") and (talk_i == 0 or talk_lines[talk_i - 1][0] != who):
+		Snd.sfx("msg")
 	talk_name.text = who
 	talk_text.text = l[1]
 	if l.size() > 2 and l[2] != "":
 		cur_bg = l[2]
 		_apply_bg()
+	Snd.bgm(BG_MUSIC.get(cur_bg, "day"))
 	_set_pic(l[3] if l.size() > 3 else "")
 	var pic: Label = screen.get_node("pic")
 	var ch: TextureRect = screen.get_node("ch")
@@ -252,6 +287,7 @@ const CH_FILES := {
 	"カメのおじいさん": "kame",
 }
 var ch_cache := {}
+const BG_MUSIC := {"way_home": "evening", "home": "evening", "momiji_shop_party": "party"}  # 背景ごとの曲（ないものは day）
 const BG_Y := 290.0          # 背景の帯（720×540）の上のはし。立ち絵の足もと（830）にそろう
 var cur_bg := ""             # いまの背景（art/bg/<名前>.jpg。ないときは紙の色のまま）
 
@@ -278,6 +314,7 @@ func ch_texture(who: String) -> Texture2D:
 
 
 func talk_next() -> void:
+	Snd.sfx("tap")
 	talk_i += 1
 	if talk_i >= talk_lines.size():
 		talk_cb.call()
@@ -311,6 +348,7 @@ func _hud() -> void:
 
 func _title() -> void:
 	_clear()
+	Snd.bgm("day")
 	mode = "game"
 	var v := _vbox(260, 24)
 	v.add_child(_label("和のお茶会（仮）", 60, BROWN))
@@ -422,6 +460,7 @@ func _status(id: String) -> String:
 
 func _select() -> void:
 	_clear()
+	Snd.bgm("day")
 	_hud()
 	var v := _vbox(150, 12)
 	v.add_child(_label("どこへ行く？", 40, BROWN))
@@ -507,6 +546,8 @@ func _choose_level(id: String) -> void:
 func _play(id: String, lv: String) -> void:
 	if is_instance_valid(screen):
 		screen.queue_free()
+	Snd.bgm("shugyo")
+	Snd.sfx("pon")
 	game = GAMES[id].script.new()
 	game.setup(lv)
 	game.finished.connect(_on_finished.bind(id))
@@ -516,10 +557,13 @@ func _play(id: String, lv: String) -> void:
 func _on_finished(r: Dictionary, id: String) -> void:
 	if is_instance_valid(game):
 		game.queue_free()
+	Snd.bgm("day")
 	if mode == "test":
 		_show_result(_result_text(r, id, ""), _test_menu)
+		_result_sound(r, false)
 		return
 	var unlocked := apply_result(id, r)
+	_result_sound(r, unlocked)
 	var note := ""
 	var after: Array = []        # 結果のあとに流す台本のラベル
 	var p: Dictionary = prog[id]
@@ -539,6 +583,17 @@ func _on_finished(r: Dictionary, id: String) -> void:
 	if id == "brew" and p.master and r.stars == 3 and not kame_met:
 		next = _way_home
 	_show_result(_result_text(r, id, note), story_seq.bind(after, next))
+
+
+func _result_sound(r: Dictionary, unlocked: bool) -> void:
+	if r.get("pass", false):
+		Snd.sfx("jingle")
+	elif r.has("pass"):
+		Snd.sfx("miss")
+	elif unlocked or r.stars == 3:
+		Snd.sfx("star")
+	else:
+		Snd.sfx("ok")
 
 
 # 結果を記録する（テストからも呼ぶ）。試験がはじめて解放されたら true
@@ -630,6 +685,8 @@ func ranch() -> void:
 func _play_help() -> void:
 	if is_instance_valid(screen):
 		screen.queue_free()
+	Snd.bgm("shugyo")
+	Snd.sfx("pon")
 	game = HELP.new()
 	game.setup()
 	game.finished.connect(_on_help)
@@ -674,6 +731,7 @@ func _party() -> void:
 
 func _pick_main(cands: Array) -> void:
 	_clear()
+	Snd.bgm("party")
 	var v := _vbox(300, 18)
 	v.add_child(_label("どれもよくできた！\nメインのお菓子はどれにする？", 36, BROWN))
 	for id in cands:
@@ -690,6 +748,7 @@ func _party_talk(main: String) -> void:
 
 func _summary() -> void:
 	_clear()
+	Snd.bgm("party")
 	var v := _vbox(80, 10)
 	v.add_child(_label("おしまい（仮）", 44, BROWN))
 	v.add_child(_label("免許皆伝 %d / 5" % masters(), 34))
@@ -864,6 +923,8 @@ func _oripa(head: String, msg: String, cb: Callable) -> void:
 	_clear()
 	_hud()
 	var v := _vbox(150, 18)
+	if head.ends_with("メッセージ"):
+		Snd.sfx("msg")
 	v.add_child(_label(head, 30, Color("8a6a5a")))
 	var bubble := PanelContainer.new()
 	bubble.custom_minimum_size = Vector2(600, 0)
@@ -900,6 +961,8 @@ func _flip(card: Button, next: Button) -> void:
 	var dup := decor.has(n)
 	decor.append(n)
 	var rare: String = ["", "", "レア！", "すごくレア！！"][rank]
+	Snd.sfx("paper")
+	Snd.sfx("suzu" if rank >= 2 else "pick")
 	# めくったカード: 上に★、まん中に飾りの絵、下に名前（art/decor/ の絵）
 	card.text = ""
 	var top := _label("★".repeat(rank) + ("　" + rare if rare != "" else ""), 32, ACCENT)
@@ -992,6 +1055,7 @@ const DAIFUKU := preload("res://scenes/daifuku.gd")
 func _way_home() -> void:
 	kame_seen += 1
 	_clear()
+	Snd.bgm("evening")
 	_hud()
 	# 背景（お店を背にした、坂の下の景色）
 	var bgr := TextureRect.new()
@@ -1026,6 +1090,7 @@ func _way_home() -> void:
 
 
 func _kame_event() -> void:
+	Snd.sfx("secret")
 	kame_met = true
 	log_lines.append("%d日目%s 帰り道でカメのおじいさんに出会った" % [day, SLOT_NAMES[slot]])
 	story("kame", _play_daifuku)
@@ -1034,6 +1099,8 @@ func _kame_event() -> void:
 func _play_daifuku() -> void:
 	if is_instance_valid(screen):
 		screen.queue_free()
+	Snd.bgm("evening")
+	Snd.sfx("pon")
 	game = DAIFUKU.new()
 	game.setup()
 	game.finished.connect(_on_daifuku)
@@ -1043,6 +1110,7 @@ func _play_daifuku() -> void:
 func _on_daifuku(r: Dictionary) -> void:
 	if is_instance_valid(game):
 		game.queue_free()
+	Snd.sfx("star" if r.stars == 3 else "ok")
 	var text := "ひみつの大福\n\n" + "\n".join(r.lines) + "\n\n" + "★".repeat(r.stars) + "☆".repeat(3 - r.stars)
 	if mode == "test":
 		_show_result(text, _test_menu)
