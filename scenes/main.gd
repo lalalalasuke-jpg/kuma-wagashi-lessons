@@ -1,97 +1,327 @@
 extends Node2D
-# いまは修行（ミニゲーム）の試作を遊ぶための仮の画面。
-# 修行と難易度をえらぶ → 遊ぶ → 結果 → もどる。あとで 午前/午後×7日 の本編に置きかえる。
+# 本編の骨組み: タイトル → はじまりのお話 → 7日間（午前・午後）の行き先選び → お茶会エンディング。
+# 会話は仮。寄り道は「準備中」で1回分使うだけ。あとで中身（お話・絵・寄り道）を足していく。
+# タイトルから「修行だけ遊ぶ」で、いままでの試作メニューにも行ける。
 
 const GAMES := {
 	"tea": {"name": "お茶摘み", "script": preload("res://scenes/tea_pick.gd"),
-		"hint": "もみじ「新芽だけを、やさしく摘んでくださいね。先っぽの芯と、葉っぱ2枚。『一芯二葉』っていうんですよ」"},
+		"hint": "新芽だけを、やさしく摘んでくださいね"},
 	"dango": {"name": "お団子", "script": preload("res://scenes/dango.gd"),
-		"hint": "もみじ「生地はくるくる、まんまるに。串はまっすぐ、まん中に刺してくださいね」"},
+		"hint": "生地はくるくる、まんまるに。串はまっすぐ、まん中に"},
 	"neri": {"name": "練り切り", "script": preload("res://scenes/nerikiri.gd"),
-		"hint": "もみじ「見本をよーく見て。色と、花びらの切れ目と、まん中の花芯ですよ」"},
+		"hint": "見本をよーく見て。色と、花びらの切れ目と、まん中の花芯ですよ"},
 	"senbei": {"name": "おせんべい", "script": preload("res://scenes/senbei.gd"),
-		"hint": "もみじ「きつね色になったら、くるっと。仕上げはお醤油をぬりぬり、ですよ」"},
+		"hint": "きつね色になったら、くるっと。仕上げはお醤油をぬりぬり"},
 	"brew": {"name": "お茶をいれる", "script": preload("res://scenes/tea_brew.gd"),
-		"hint": "もみじ「お茶によって、ちょうどいいお湯の温度がちがうんですよ」"},
+		"hint": "お茶によって、ちょうどいいお湯の温度がちがうんですよ"},
 }
+const ORDER := ["tea", "dango", "neri", "senbei", "brew"]
 const LV_ORDER := ["easy", "normal", "hard", "exam"]
-var FONT: Font = load("res://fonts/NotoSansJP-Subset.ttf")
-const INK := Color("3a2a20")
+const SWEETS := ["dango", "neri", "senbei"]   # お茶会のメインになれるお菓子
+const DAYS := 7
+const SLOT_NAMES := ["午前", "午後"]
+# お客さんと好きなもの（仮）
+const GUESTS := [
+	{"name": "うさぎさん", "fav": "neri"},
+	{"name": "たぬきさん", "fav": "dango"},
+	{"name": "きつねさん", "fav": "brew"},
+	{"name": "ふくろうさん", "fav": "brew"},
+	{"name": "ポン吉", "fav": "senbei"},
+]
 
-var game: Node2D
+const INK := Color("3a2a20")
+const BROWN := Color("5a4636")
+const ACCENT := Color("a0522d")
+const PAPER := Color("f3ead2")
+
 var ui: CanvasLayer
-var menu: VBoxContainer
-var result_box: VBoxContainer
-var result_label: Label
+var screen: Control
+var game: Node2D
+var mode := "game"          # game（本編）/ test（修行だけ）
+var day := 1
+var slot := 0
+var prog := {}              # id -> {"best": {lv: ★}, "exam_ok": bool, "master": bool, "tries": int}
+var log_lines: Array = []   # 遊んだ記録（エンディングのまとめ用）
+var talk_lines: Array = []
+var talk_i := 0
+var talk_cb: Callable
+var talk_name: Label
+var talk_text: Label
 
 
 func _ready() -> void:
 	ui = CanvasLayer.new()
 	add_child(ui)
+	_title()
+
+
+# ---------------- 画面の部品 ----------------
+
+func _clear() -> Control:
+	if is_instance_valid(screen):
+		screen.queue_free()
+	screen = Control.new()
+	screen.size = Vector2(720, 1280)
+	ui.add_child(screen)
 	var bg := ColorRect.new()
-	bg.color = Color("f3ead2")
+	bg.color = PAPER
 	bg.size = Vector2(720, 1280)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.name = "bg"
-	ui.add_child(bg)
-
-	menu = _box(100)
-	menu.add_child(_label("修行の試作", 48))
-	for id in GAMES:
-		var g: Dictionary = GAMES[id]
-		menu.add_child(_label("―― %s ――" % g.name, 34))
-		var grid := GridContainer.new()
-		grid.columns = 4
-		grid.add_theme_constant_override("h_separation", 16)
-		grid.add_theme_constant_override("h_separation", 10)
-		grid.add_theme_constant_override("v_separation", 12)
-		for lv in LV_ORDER:
-			var b := _button(g.script.LEVELS[lv].name.replace("マスター試験", "試験"))
-			b.pressed.connect(_start.bind(id, lv))
-			grid.add_child(b)
-		menu.add_child(grid)
-
-	result_box = _box(420)
-	result_label = _label("", 34)
-	result_box.add_child(result_label)
-	var again := _button("もどる")
-	again.custom_minimum_size = Vector2(600, 96)
-	again.pressed.connect(_back)
-	result_box.add_child(again)
-	result_box.visible = false
+	screen.add_child(bg)
+	return screen
 
 
-func _box(y: float) -> VBoxContainer:
+func _vbox(y: float, sep := 14) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.position = Vector2(60, y)
 	v.size = Vector2(600, 0)
-	v.add_theme_constant_override("separation", 12)
-	ui.add_child(v)
+	v.add_theme_constant_override("separation", sep)
+	screen.add_child(v)
 	return v
 
 
-func _label(s: String, size: int) -> Label:
+func _label(s: String, size: int, col := INK) -> Label:
 	var l := Label.new()
 	l.text = s
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(600, 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", INK)
+	l.add_theme_color_override("font_color", col)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
 
-func _button(s: String) -> Button:
+func _button(s: String, size := 30, h := 88.0) -> Button:
 	var b := Button.new()
 	b.text = s
-	b.custom_minimum_size = Vector2(138, 84)
-	b.add_theme_font_size_override("font_size", 24)
+	b.custom_minimum_size = Vector2(600, h)
+	b.add_theme_font_size_override("font_size", size)
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, INK)
+	b.add_theme_color_override("font_disabled_color", Color(0.23, 0.16, 0.12, 0.4))
+	b.add_theme_stylebox_override("normal", _sbox(Color("fff3dc"), ACCENT))
+	b.add_theme_stylebox_override("hover", _sbox(Color("ffe9c2"), ACCENT))
+	b.add_theme_stylebox_override("pressed", _sbox(Color("f5d9a8"), ACCENT))
+	b.add_theme_stylebox_override("disabled", _sbox(Color("eee6d6"), Color("c9b79a")))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	return b
 
 
-func _start(id: String, lv: String) -> void:
-	menu.visible = false
-	ui.get_node("bg").visible = false
+func _sbox(bg: Color, border: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(16)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	return s
+
+
+# ---------------- 会話（仮） ----------------
+# lines: [[話す人, せりふ], ...]。画面のどこをタップしても次へ。最後まで行ったら cb をよぶ
+
+func _talk(lines: Array, cb: Callable) -> void:
+	_clear()
+	talk_lines = lines
+	talk_i = 0
+	talk_cb = cb
+	_hud()
+	# 立ち絵のかわりの札（絵はあとで）
+	var pic := _label("", 40, Color("b09a80"))
+	pic.name = "pic"
+	pic.position = Vector2(60, 420)
+	screen.add_child(pic)
+	var panel := Panel.new()
+	panel.position = Vector2(30, 840)
+	panel.size = Vector2(660, 360)
+	var st := _sbox(Color(1, 0.98, 0.94, 0.97), BROWN)
+	st.set_border_width_all(4)
+	panel.add_theme_stylebox_override("panel", st)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(panel)
+	talk_name = _label("", 32, ACCENT)
+	talk_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	talk_name.position = Vector2(60, 860)
+	screen.add_child(talk_name)
+	talk_text = _label("", 32)
+	talk_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	talk_text.position = Vector2(60, 915)
+	screen.add_child(talk_text)
+	var mark := _label("タップで次へ", 22, Color("8a6a5a"))
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mark.position = Vector2(60, 1150)
+	screen.add_child(mark)
+	var tap := Button.new()
+	tap.flat = true
+	tap.size = Vector2(720, 1280)
+	tap.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	tap.pressed.connect(talk_next)
+	screen.add_child(tap)
+	_show_line()
+
+
+func _show_line() -> void:
+	var l: Array = talk_lines[talk_i]
+	var who: String = l[0]
+	talk_name.text = who
+	talk_text.text = l[1]
+	var pic: Label = screen.get_node("pic")
+	pic.text = "" if who == "" else "（%sの絵）" % who
+
+
+func talk_next() -> void:
+	talk_i += 1
+	if talk_i >= talk_lines.size():
+		talk_cb.call()
+	else:
+		_show_line()
+
+
+# 日付と、のこり回数
+func _hud() -> void:
+	if mode != "game" or day > DAYS:
+		return
+	var left := (DAYS - day) * 2 + (2 - slot)
+	var h := _label("%d日目　%s　　（のこり %d 回）" % [day, SLOT_NAMES[slot], left], 30, BROWN)
+	h.position = Vector2(60, 40)
+	screen.add_child(h)
+	# 7日分のめもり
+	for d in DAYS:
+		for s in 2:
+			var c := ColorRect.new()
+			var i := d * 2 + s
+			var done := i < (day - 1) * 2 + slot
+			var now := i == (day - 1) * 2 + slot
+			c.color = Color("c9b79a") if done else (ACCENT if now else Color("fff3dc"))
+			c.position = Vector2(60 + d * 86 + s * 38, 95)
+			c.size = Vector2(34, 16)
+			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			screen.add_child(c)
+
+
+# ---------------- タイトル ----------------
+
+func _title() -> void:
+	_clear()
+	mode = "game"
+	var v := _vbox(260, 24)
+	v.add_child(_label("和のお茶会（仮）", 60, BROWN))
+	v.add_child(_label("もみじさんのお店で、7日間の修行", 30, Color("8a6a5a")))
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, 220)
+	v.add_child(sp)
+	var b := _button("はじめる", 36, 100)
+	b.pressed.connect(new_game)
+	v.add_child(b)
+	var t := _button("修行だけ遊ぶ（テスト）", 28)
+	t.pressed.connect(_test_menu)
+	v.add_child(t)
+
+
+# ---------------- 本編 ----------------
+
+func new_game() -> void:
+	mode = "game"
+	day = 1
+	slot = 0
+	log_lines.clear()
+	prog.clear()
+	for id in ORDER:
+		prog[id] = {"best": {}, "exam_ok": false, "master": false, "tries": 0}
+	_talk([
+		["ひつじマスター", "いらっしゃい。今日はね、紹介したい人がいるんだ"],
+		["もみじ", "はじめまして。坂の上でお茶屋さんをしている、もみじです"],
+		["ひつじマスター", "7日後に、もみじさんのお店でお茶会を開くことになってね。招待状は、わたしが出しておくよ"],
+		["もみじ", "よかったら、それまでの7日間、お茶と和菓子の修行をしてみませんか？"],
+		["もみじ", "がんばった分だけ、お茶会がにぎやかになりますよ"],
+		["", "午前と午後に1回ずつ、行き先を選べるよ。\n「ふつう」以上で★3を取るとマスター試験に挑戦できて、合格するとマスター！"],
+	], _slot_start)
+
+
+func _slot_start() -> void:
+	if day == 1 and slot == 0:
+		_talk([["もみじ", "まずはお茶摘みから。お茶会で使うお茶っ葉を、いっしょに摘みに行きましょう"]],
+			_choose_level.bind("tea"))
+	else:
+		_select()
+
+
+func _status(id: String) -> String:
+	var p: Dictionary = prog[id]
+	if p.master:
+		return "マスター！"
+	if p.exam_ok:
+		return "試験に挑戦できる"
+	var best := ""
+	for lv in ["hard", "normal", "easy"]:
+		if p.best.has(lv):
+			var s: int = p.best[lv]
+			best = "%s ★%d" % [GAMES.tea.script.LEVELS[lv].name, s]
+			break
+	return best if best != "" else "まだ"
+
+
+func _select() -> void:
+	_clear()
+	_hud()
+	var v := _vbox(150, 12)
+	v.add_child(_label("どこへ行く？", 40, BROWN))
+	for id in ORDER:
+		var b := _button("%s　　%s" % [GAMES[id].name, _status(id)], 28, 104)
+		b.pressed.connect(_choose_level.bind(id))
+		v.add_child(b)
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, 16)
+	v.add_child(sp)
+	var d := _button("寄り道（準備中）", 28)
+	d.pressed.connect(_detour)
+	v.add_child(d)
+	var m := 0
+	for id in ORDER:
+		if prog[id].master:
+			m += 1
+	v.add_child(_label("マスターした修行: %d / 5" % m, 28, BROWN))
+
+
+func _detour() -> void:
+	log_lines.append("%d日目%s 寄り道（準備中）" % [day, SLOT_NAMES[slot]])
+	_talk([["", "（寄り道はまだ準備中。ここで1回分使ったことにするよ）"]], _advance)
+
+
+func _choose_level(id: String) -> void:
+	_clear()
+	_hud()
+	var v := _vbox(160, 14)
+	v.add_child(_label(GAMES[id].name, 44, BROWN))
+	v.add_child(_label("もみじ「%s」" % GAMES[id].hint, 26, Color("6a5040")))
+	var p: Dictionary = prog.get(id, {})
+	for lv in LV_ORDER:
+		var info: Dictionary = GAMES[id].script.LEVELS[lv]
+		var txt: String = info.name
+		if mode == "game" and p.best.has(lv):
+			txt += "　（さいこう ★%d）" % p.best[lv]
+		var b := _button(txt, 30)
+		if lv == "exam" and mode == "game":
+			if p.master:
+				b.text = "マスター試験（合格ずみ）"
+				b.disabled = true
+			elif not p.exam_ok:
+				b.text = "マスター試験（ふつう以上で★3）"
+				b.disabled = true
+		b.pressed.connect(_play.bind(id, lv))
+		v.add_child(b)
+	# 1日目の朝のお茶摘みは必ず行く
+	if not (mode == "game" and day == 1 and slot == 0):
+		var back := _button("もどる", 28, 80)
+		back.pressed.connect(_select if mode == "game" else _test_menu)
+		v.add_child(back)
+
+
+func _play(id: String, lv: String) -> void:
+	if is_instance_valid(screen):
+		screen.queue_free()
 	game = GAMES[id].script.new()
 	game.setup(lv)
 	game.finished.connect(_on_finished.bind(id))
@@ -99,20 +329,185 @@ func _start(id: String, lv: String) -> void:
 
 
 func _on_finished(r: Dictionary, id: String) -> void:
+	if is_instance_valid(game):
+		game.queue_free()
+	if mode == "test":
+		_show_result(_result_text(r, id, ""), _test_menu)
+		return
+	var unlocked := apply_result(id, r)
+	var note := ""
+	var p: Dictionary = prog[id]
+	if r.has("pass"):
+		note = "合格！ %sマスター" % GAMES[id].name if r.pass else "おしい…不合格。またいつでも挑戦できますよ"
+	elif unlocked:
+		note = "マスター試験に挑戦できるようになった！"
+	if id == "tea" and p.tries == 1:
+		note += ("\n" if note != "" else "") + "お茶会用のお茶っ葉が手に入った！"
+	_show_result(_result_text(r, id, note), _advance)
+
+
+# 結果を記録する（テストからも呼ぶ）。試験がはじめて解放されたら true
+func apply_result(id: String, r: Dictionary) -> bool:
+	var unlocked := false
+	var p: Dictionary = prog[id]
+	p.tries += 1
+	var lv: String = r.level
+	p.best[lv] = maxi(int(p.best.get(lv, 0)), int(r.stars))
+	if lv != "exam" and lv != "easy" and r.stars == 3 and not p.exam_ok:
+		p.exam_ok = true
+		unlocked = true
+	if r.has("pass") and r.pass:
+		p.master = true
+	log_lines.append("%d日目%s %s（%s）★%d%s" % [day, SLOT_NAMES[slot], GAMES[id].name,
+		GAMES[id].script.LEVELS[lv].name, r.stars, ("　合格" if r.get("pass", false) else "")])
+	return unlocked
+
+
+func _result_text(r: Dictionary, id: String, note: String) -> String:
 	var s := "%s（%s）\n\n" % [GAMES[id].name, GAMES[id].script.LEVELS[r.level].name]
 	s += "\n".join(r.lines)
 	s += "\n\n" + "★".repeat(r.stars) + "☆".repeat(3 - r.stars)
-	if r.has("pass"):
-		s += "\n\n" + ("合格！ %sマスター" % GAMES[id].name if r.pass else "おしい…不合格")
-	elif r.stars == 3 and r.level != "easy":
-		s += "\n\nマスター試験に挑戦できます"
-	result_label.text = s
-	ui.get_node("bg").visible = true
-	result_box.visible = true
+	if note != "":
+		s += "\n\n" + note
+	elif mode == "test" and r.has("pass"):
+		s += "\n\n" + ("合格！" if r.pass else "おしい…不合格")
+	return s
 
 
-func _back() -> void:
-	if is_instance_valid(game):
-		game.queue_free()
-	result_box.visible = false
-	menu.visible = true
+func _show_result(text: String, cb: Callable) -> void:
+	_clear()
+	_hud()
+	var v := _vbox(300, 30)
+	v.add_child(_label(text, 34))
+	var b := _button("つぎへ" if mode == "game" else "もどる", 32, 96)
+	b.pressed.connect(cb)
+	v.add_child(b)
+
+
+func _advance() -> void:
+	slot += 1
+	if slot >= 2:
+		slot = 0
+		day += 1
+		if day > DAYS:
+			_party()
+			return
+		_talk([["", "%d日目の朝。今日はどこへ行こうかな" % day]], _slot_start)
+		return
+	_slot_start()
+
+
+# ---------------- お茶会 ----------------
+
+# お菓子の出来ぐあい（メインを決める用）。マスターがいちばん上
+func rating(id: String) -> int:
+	var p: Dictionary = prog[id]
+	if p.master:
+		return 20
+	var best := 0
+	for i in 3:
+		var lv: String = LV_ORDER[i]
+		if p.best.has(lv) and int(p.best[lv]) > 0:
+			best = maxi(best, i * 3 + int(p.best[lv]))
+	return best
+
+
+func masters() -> int:
+	var m := 0
+	for id in ORDER:
+		if prog[id].master:
+			m += 1
+	return m
+
+
+func _party() -> void:
+	var top := 0
+	for id in SWEETS:
+		top = maxi(top, rating(id))
+	var cands: Array = []
+	if top > 0:
+		for id in SWEETS:
+			if rating(id) == top:
+				cands.append(id)
+	var lines := [["もみじ", "いよいよ今日は、お茶会の日ですね"]]
+	if cands.size() > 1:
+		_talk(lines, _pick_main.bind(cands))
+	else:
+		_talk(lines, _party_talk.bind(cands[0] if cands.size() == 1 else ""))
+
+
+func _pick_main(cands: Array) -> void:
+	_clear()
+	var v := _vbox(300, 18)
+	v.add_child(_label("どれもよくできた！\nメインのお菓子はどれにする？", 36, BROWN))
+	for id in cands:
+		var b := _button(GAMES[id].name, 32)
+		b.pressed.connect(_party_talk.bind(id))
+		v.add_child(b)
+
+
+func _party_talk(main: String) -> void:
+	var m := masters()
+	var lines: Array = []
+	if m >= 5:
+		lines.append(["", "お店いっぱいのお客さん！ 大成功のお茶会！"])
+	elif m >= 3:
+		lines.append(["", "にぎやかなお茶会になった！"])
+	else:
+		lines.append(["", "小さなお茶会。でも、あたたかい時間になった"])
+	if main == "":
+		lines.append(["もみじ", "今日のお菓子は、わたしが用意しておきましたよ"])
+	else:
+		lines.append(["もみじ", "今日のメインは、あなたの作った%sです" % GAMES[main].name])
+	# お客さんの反応（仮）。来てくれる人数はマスターの数で変える
+	var n := clampi(2 + m, 2, GUESTS.size())
+	for i in n:
+		var g: Dictionary = GUESTS[i]
+		var fav: String = g.fav
+		var says := "おいしい！"
+		if fav == main:
+			says = "わあ、%s大好きなの！" % GAMES[main].name
+		elif fav == "brew" and prog.brew.master:
+			says = "このお茶、とってもいい香り…"
+		elif fav != "brew" and prog[fav].master:
+			says = "%sもあったらうれしかったな" % GAMES[fav].name
+		lines.append([g.name, says])
+	lines.append(["ひつじマスター", "すてきなお茶会だったね"])
+	lines.append(["もみじ", "7日間、おつかれさまでした"])
+	_talk(lines, _summary)
+
+
+func _summary() -> void:
+	_clear()
+	var v := _vbox(80, 10)
+	v.add_child(_label("おしまい（仮）", 44, BROWN))
+	v.add_child(_label("マスター %d / 5" % masters(), 34))
+	for id in ORDER:
+		v.add_child(_label("%s：%s（%d回）" % [GAMES[id].name, _status(id), prog[id].tries], 26))
+	v.add_child(_label("―― 7日間の記録 ――", 26, BROWN))
+	v.add_child(_label("\n".join(log_lines), 20, Color("6a5040")))
+	var b := _button("タイトルへ", 30)
+	b.pressed.connect(_title)
+	v.add_child(b)
+
+
+# ---------------- 修行だけ遊ぶ（テスト） ----------------
+
+func _test_menu() -> void:
+	mode = "test"
+	_clear()
+	var v := _vbox(80, 12)
+	v.add_child(_label("修行だけ遊ぶ", 44, BROWN))
+	for id in ORDER:
+		var b := _button(GAMES[id].name, 30, 92)
+		b.pressed.connect(_choose_level.bind(id))
+		v.add_child(b)
+	var back := _button("タイトルへ", 28, 80)
+	back.pressed.connect(_title)
+	v.add_child(back)
+
+
+# 修行の画面写真スクリプト（tools/shot_*.gd）用: 修行だけをすぐ始める
+func _start(id: String, lv: String) -> void:
+	mode = "test"
+	_play(id, lv)
