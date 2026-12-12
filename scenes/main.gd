@@ -180,6 +180,13 @@ func _talk(lines: Array, cb: Callable) -> void:
 	ch.name = "ch"
 	ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(ch)
+	# 一枚絵（お茶会のお菓子など。台本の @pic）
+	var pl := Control.new()
+	pl.name = "pic_layer"
+	pl.position = Vector2(0, BG_Y)
+	pl.size = Vector2(720, 540)
+	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(pl)
 	var panel := Panel.new()
 	panel.position = Vector2(30, 840)
 	panel.size = Vector2(660, 360)
@@ -219,6 +226,7 @@ func _show_line() -> void:
 	if l.size() > 2 and l[2] != "":
 		cur_bg = l[2]
 		_apply_bg()
+	_set_pic(l[3] if l.size() > 3 else "")
 	var pic: Label = screen.get_node("pic")
 	var ch: TextureRect = screen.get_node("ch")
 	var tex := ch_texture(who)
@@ -1029,6 +1037,8 @@ func _load_story() -> void:
 			st_ops.append({"t": "goto", "to": line.substr(6).strip_edges()})
 		elif line.begins_with("@end"):
 			st_ops.append({"t": "end"})
+		elif line.begins_with("@pic "):
+			st_ops.append({"t": "pic", "name": line.substr(5).strip_edges()})
 		elif line.begins_with("@bg "):
 			st_ops.append({"t": "bg", "name": line.substr(4).strip_edges()})
 		elif line.begins_with("@"):
@@ -1071,13 +1081,17 @@ func story_lines(label: String) -> Dictionary:
 	var fl := story_flags()
 	var pc: int = st_labels[label]
 	var bg_now := ""
+	var pic_now := ""
 	var guard := 0
 	while pc < st_ops.size() and guard < 5000:
 		guard += 1
 		var op: Dictionary = st_ops[pc]
 		match op.t:
 			"say":
-				lines.append([op.who, op.text, bg_now])
+				lines.append([op.who, op.text, bg_now, pic_now])
+				pc += 1
+			"pic":
+				pic_now = "" if op.name == "off" else op.name
 				pc += 1
 			"bg":
 				bg_now = op.name
@@ -1131,3 +1145,68 @@ func _story_choice(items: Array, cb: Callable) -> void:
 		var b := _button(it[0], 28, 96)
 		b.pressed.connect(story.bind(it[1], cb))
 		v.add_child(b)
+
+
+# ---------------- お茶会のお菓子の一枚絵 ----------------
+
+# 牧場の材料をもらっていたら、ごほうび版の絵（あれば）を使う
+const PIC_RANCH := {"dango": "dango_honey", "senbei": "senbei_egg", "warabi": "warabi_honey"}
+var shown_pic := ""
+
+
+func pic_texture(name: String) -> Texture2D:
+	var names: Array = [name]
+	if ranch_done and PIC_RANCH.has(name):
+		names.push_front(PIC_RANCH[name])
+	for n in names:
+		var path := "res://art/pic/%s.jpg" % n
+		if not ch_cache.has(path):
+			ch_cache[path] = load(path) if ResourceLoader.exists(path) else null
+		if ch_cache[path] != null:
+			return ch_cache[path]
+	return null
+
+
+# 背景の上に、枠つきの一枚絵をポンと出す（前作と同じ見せ方）。"" で消す
+func _set_pic(name: String) -> void:
+	if not is_instance_valid(screen):
+		return
+	var pl := screen.get_node_or_null("pic_layer")
+	if pl == null:
+		return
+	if name == shown_pic and pl.get_child_count() > 0:
+		return
+	shown_pic = name
+	for c in pl.get_children():
+		c.queue_free()
+	var tex: Texture2D = pic_texture(name) if name != "" else null
+	if tex == null:
+		return
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.35)
+	shade.size = Vector2(720, 540)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pl.add_child(shade)
+	var sz := Vector2(560, 420)
+	var frame := Panel.new()
+	frame.size = sz + Vector2(24, 24)
+	frame.position = Vector2(720, 540) / 2 - frame.size / 2
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := _sbox(Color("fffaf2"), ACCENT)
+	st.set_border_width_all(6)
+	st.shadow_color = Color(0, 0, 0, 0.35)
+	st.shadow_size = 10
+	frame.add_theme_stylebox_override("panel", st)
+	pl.add_child(frame)
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.texture = tex
+	t.position = Vector2(12, 12)
+	t.size = sz
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(t)
+	# ぽんっと出る
+	frame.pivot_offset = frame.size / 2
+	frame.scale = Vector2(0.85, 0.85)
+	create_tween().tween_property(frame, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
