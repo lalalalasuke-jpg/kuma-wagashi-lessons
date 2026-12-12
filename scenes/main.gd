@@ -69,6 +69,9 @@ var warabi_miss := 0
 var kame_met := false
 var kame_seen := 0          # 帰り道で見かけた回数
 var daifuku := ""           # ひみつの大福のできばえ（"" はまだ）
+var daifuku_stars := 0
+var party_main := ""        # お茶会のメインのお菓子（"" は、もみじが用意）
+var seen_first := {}        # はじめての修行の説明を見たか
 var talk_lines: Array = []
 var talk_i := 0
 var talk_cb: Callable
@@ -77,6 +80,7 @@ var talk_text: Label
 
 
 func _ready() -> void:
+	_load_story()
 	ui = CanvasLayer.new()
 	add_child(ui)
 	_title()
@@ -177,6 +181,7 @@ func _talk(lines: Array, cb: Callable) -> void:
 	talk_text.position = Vector2(60, 915)
 	screen.add_child(talk_text)
 	var mark := _label("タップで次へ", 22, Color("8a6a5a"))
+	mark.name = "mark"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	mark.position = Vector2(60, 1150)
 	screen.add_child(mark)
@@ -185,6 +190,7 @@ func _talk(lines: Array, cb: Callable) -> void:
 	tap.size = Vector2(720, 1280)
 	tap.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	tap.pressed.connect(talk_next)
+	tap.name = "tap"
 	screen.add_child(tap)
 	_show_line()
 
@@ -272,14 +278,10 @@ func new_game() -> void:
 		(randi_range(5, 6) - 1) * 2 + randi_range(0, 1)]
 	for id in ORDER:
 		prog[id] = {"best": {}, "exam_ok": false, "master": false, "tries": 0}
-	_talk([
-		["ひつじマスター", "いらっしゃい。今日はね、紹介したい人がいるんだ"],
-		["もみじ", "はじめまして。坂の上でお茶屋さんをしている、もみじです"],
-		["ひつじマスター", "7日後に、もみじさんのお店でお茶会を開くことになってね。招待状は、わたしが出しておくよ"],
-		["もみじ", "よかったら、それまでの7日間、お茶と和菓子の修行をしてみませんか？"],
-		["もみじ", "がんばった分だけ、お茶会がにぎやかになりますよ"],
-		["", "午前と午後に1回ずつ、行き先を選べるよ。\n「ふつう」以上で★3を取るとマスター試験に挑戦できて、合格するとマスター！"],
-	], _slot_start)
+	seen_first.clear()
+	party_main = ""
+	daifuku_stars = 0
+	story("start", _talk.bind([["", "午前と午後に1回ずつ、行き先を選べるよ。\n「ふつう」以上で★3を取るとマスター試験に挑戦できて、合格するとマスター！"]], _slot_start))
 
 
 func _slot_start() -> void:
@@ -289,11 +291,8 @@ func _slot_start() -> void:
 		if not oripa_started:
 			# 最初のメッセージ: 応援のためのオリパを作ったので、1日1回引いてね
 			oripa_started = true
-			_talk([
-				["うさぎさん（メッセージ）", "おはようございます！ 昨日はありがとうございました。わらび餅、うまくできました？"],
-				["うさぎさん（メッセージ）", "あれから考えて…お茶会を応援したくて、特別なオリパを作っちゃいました！ 当たるのは、お茶会の飾りです"],
-				["うさぎさん（メッセージ）", "いつものログインオリパみたいに、1日1回、ここから引いてくださいね"],
-			], _oripa.bind("うさぎさんからメッセージ", "お茶会応援オリパ、記念の1回目です！", _slot_start))
+			story("oripa_first", _oripa.bind("うさぎさんからメッセージ", "お茶会応援オリパ、記念の1回目です！", _slot_start))
+			return
 			return
 		var msgs := [
 			"おはようございます！ 今日の応援オリパです。修行、がんばってくださいね",
@@ -304,16 +303,11 @@ func _slot_start() -> void:
 		_oripa("うさぎさんからメッセージ", msgs[day % msgs.size()], _slot_start)
 		return
 	if day == 1 and slot == 0:
-		_talk([["もみじ", "まずはお茶摘みから。お茶会で使うお茶っ葉を、いっしょに摘みに行きましょう"]],
-			_choose_level.bind("tea"))
+		seen_first["tea"] = true
+		story("first_tea", _choose_level.bind("tea"))
 	elif imo_here():
 		imo_signals += 1
-		var line := "窓の外を、見覚えのある小さなリュックが通りすぎた。
-（喫茶店のほうへ行ったみたい）"
-		if imo_signals == 1:
-			line = "喫茶店のほうから、にぎやかな声が聞こえる…
-（だれか来ているのかな？）"
-		_talk([["", line]], _select)
+		story("imo_signal_%d" % mini(imo_signals, 2), _select)
 	else:
 		_select()
 
@@ -387,20 +381,17 @@ func cafe() -> void:
 	if imo_here():
 		imo_joined = true
 		log_lines.append("%d日目%s 喫茶店（妹ぐまを誘った）" % [day, SLOT_NAMES[slot]])
-		_talk([
-			["妹ぐま", "あ、お兄ちゃん。ここのホットケーキ、気になってたんだよね"],
-			["ひつじマスター", "ちょうど、もみじさんのお店のお茶会の話をしていたところなんだ"],
-			["妹ぐま", "お茶会？ …和菓子、出る？ あんこ、ある？"],
-			["妹ぐま", "じゃあ行く。お兄ちゃんの修行の成果、見せてもらおうかな"],
-			["", "妹ぐまをお茶会に誘った！"],
-		], _advance)
+		story("cafe_imo", _advance)
 		return
-	var t: Array = CAFE_TALKS[randi() % CAFE_TALKS.size()]
 	log_lines.append("%d日目%s 喫茶店" % [day, SLOT_NAMES[slot]])
-	_talk([t], _advance)
+	story("cafe_%d" % (randi() % 3 + 1), _advance)
 
 
 func _choose_level(id: String) -> void:
+	if mode == "game" and not seen_first.has(id):
+		seen_first[id] = true
+		story("first_" + id, _choose_level.bind(id))
+		return
 	_clear()
 	_hud()
 	var v := _vbox(160, 14)
@@ -446,21 +437,24 @@ func _on_finished(r: Dictionary, id: String) -> void:
 		return
 	var unlocked := apply_result(id, r)
 	var note := ""
+	var after: Array = []        # 結果のあとに流す台本のラベル
 	var p: Dictionary = prog[id]
 	if r.has("pass"):
-		note = "合格！ %sマスター" % GAMES[id].name if r.pass else "おしい…不合格。またいつでも挑戦できますよ"
+		note = "合格！ %sマスター" % GAMES[id].name if r.pass else "おしい…不合格"
+		after.append("master_" + id if r.pass else "exam_ng")
 	elif unlocked:
 		note = "マスター試験に挑戦できるようになった！"
+		after.append("unlock")
 	if id == "tea" and p.tries == 1:
 		note += ("\n" if note != "" else "") + "お茶会用のお茶っ葉が手に入った！"
 	# おせんべい・お団子をはじめて遊んだら、もみじが牧場の材料のことをつぶやく
 	if RANCH_HINTS.has(id) and p.tries == 1 and not ranch_done:
-		note += ("\n\n" if note != "" else "") + "もみじ「%s」" % RANCH_HINTS[id]
+		after.append("hint_" + id)
 	# おいしいお茶の香りにつられて、帰り道にだれかが…
+	var next: Callable = _advance
 	if id == "brew" and p.master and r.stars == 3 and not kame_met:
-		_show_result(_result_text(r, id, note), _way_home)
-		return
-	_show_result(_result_text(r, id, note), _advance)
+		next = _way_home
+	_show_result(_result_text(r, id, note), story_seq.bind(after, next))
 
 
 # 結果を記録する（テストからも呼ぶ）。試験がはじめて解放されたら true
@@ -509,7 +503,7 @@ func _advance() -> void:
 		if day > DAYS:
 			_party()
 			return
-		_talk([["", "%d日目の朝。今日はどこへ行こうかな" % day]], _slot_start)
+		story("morning_%d" % day, _slot_start)
 		return
 	_slot_start()
 
@@ -544,19 +538,9 @@ func sweet_name(id: String) -> String:
 func ranch() -> void:
 	if ranch_done:
 		log_lines.append("%d日目%s 牧場" % [day, SLOT_NAMES[slot]])
-		_talk([["コマさん", "あ、いらっしゃい！ この前はありがとう。お茶会、楽しみにしてるね"]], _advance)
+		story("ranch_after", _advance)
 		return
-	var lines: Array
-	if ranch_tries == 0:
-		lines = [
-			["コマさん", "いらっしゃい！ …えっ、もみじさんのお茶会の修行？"],
-			["コマさん", "それなら、うちのとれたて卵とはちみつ、使ってみない？"],
-			["コマさん", "かわりに、ちょっとお手伝いしてくれるとうれしいな。今日は卵がたくさんで、手が足りなくて…"],
-		]
-	else:
-		lines = [["コマさん", "また来てくれたの？ じゃあ、もう一回お願いしようかな"]]
-	lines.append(["コマさん", "卵を大きさでわけて、かごに入れてね。ひびが入ってるのは、まん中の箱。最後に帳簿もつけるよ"])
-	_talk(lines, _play_help)
+	story("ranch_first" if ranch_tries == 0 else "ranch_again", _play_help)
 
 
 func _play_help() -> void:
@@ -576,16 +560,9 @@ func _on_help(r: Dictionary) -> void:
 		return
 	ranch_tries += 1
 	log_lines.append("%d日目%s 牧場のお手伝い（%s）" % [day, SLOT_NAMES[slot], "成功" if r.success else "失敗"])
-	var lines: Array = [["", "\n".join(r.lines)]]
 	if r.success:
 		ranch_done = true
-		lines.append(["コマさん", "ありがとう、すっごく助かった！ 約束どおり、卵とはちみつ、持っていって"])
-		lines.append(["", "とれたての卵とはちみつをもらった！\nお団子とおせんべいが、もっとおいしくなりそう"])
-		lines.append(["コマさん", "お茶会かあ…わたしも行っていい？"])
-	else:
-		lines.append(["コマさん", "ありがとう、助かったよ。…あれ、帳簿の数がちょっと合わないかも"])
-		lines.append(["コマさん", "よかったら、また手伝いに来てくれる？"])
-	_talk(lines, _advance)
+	_talk([["", "\n".join(r.lines)]], story.bind("ranch_ok" if r.success else "ranch_ng", _advance))
 
 
 func masters() -> int:
@@ -605,11 +582,10 @@ func _party() -> void:
 		for id in SWEETS:
 			if rating(id) == top:
 				cands.append(id)
-	var lines := [["もみじ", "いよいよ今日は、お茶会の日ですね"]]
 	if cands.size() > 1:
-		_talk(lines, _pick_main.bind(cands))
+		_pick_main(cands)
 	else:
-		_talk(lines, _party_talk.bind(cands[0] if cands.size() == 1 else ""))
+		_party_talk(cands[0] if cands.size() == 1 else "")
 
 
 func _pick_main(cands: Array) -> void:
@@ -623,59 +599,9 @@ func _pick_main(cands: Array) -> void:
 
 
 func _party_talk(main: String) -> void:
-	var m := masters()
-	var lines: Array = []
-	if m >= 5:
-		lines.append(["", "お店いっぱいのお客さん！ 大成功のお茶会！"])
-	elif m >= 3:
-		lines.append(["", "にぎやかなお茶会になった！"])
-	else:
-		lines.append(["", "小さなお茶会。でも、あたたかい時間になった"])
-	if main == "":
-		lines.append(["もみじ", "今日のお菓子は、わたしが用意しておきましたよ"])
-	else:
-		lines.append(["もみじ", "今日のメインは、あなたの作った%sです" % sweet_name(main)])
-	# お客さんの反応（仮）。来てくれる人数はマスターの数で変える
-	var n := clampi(2 + m, 2, GUESTS.size())
-	for i in n:
-		var g: Dictionary = GUESTS[i]
-		var fav: String = g.fav
-		var says := "おいしい！"
-		if fav == main:
-			says = "わあ、%s大好きなの！" % GAMES[main].name
-		elif fav == "brew" and prog.brew.master:
-			says = "このお茶、とってもいい香り…"
-		elif fav != "brew" and prog[fav].master:
-			says = "%sもあったらうれしかったな" % GAMES[fav].name
-		lines.append([g.name, says])
-	if ranch_done:
-		var koma := "わあ、うちの卵とはちみつ、ちゃんとお菓子になってる！"
-		if main == "senbei" or main == "dango":
-			koma = "この%s、うちの材料なんだよ！ ふふ、うれしいなあ" % sweet_name(main)
-		lines.append(["コマさん", koma])
-	if daifuku != "":
-		lines.append(["もみじ", "そして今日は特別に、師匠に教わったひみつの大福も"])
-		lines.append(["カメのおじいさん", "ふぉっふぉ。よい香りのお茶に、よい大福じゃ。もみじ、よいお茶会じゃのう"])
-	if warabi != "":
-		lines.append(["もみじ", "それから、おまけに%sもありますよ" % warabi_name()])
-		lines.append(["うさぎさん", "わあ、わらび餅！ 作ってくれたんですね、うれしいです"])
-	var top := best_decor()
-	if top != "":
-		var others := decor.size() - 1
-		lines.append(["", "お店には、応援オリパで当たった飾りがならんでいる（%dこ）" % decor.size() if others > 0 else "お店には、応援オリパで当たった%sがかざってある" % top])
-		lines.append(["うさぎさん", "あっ、%s！ それ、応援オリパのいちばんいいのですよ" % top if decor_rank(top) >= 3 else "%s、かざってくれたんですね！" % top])
-	if imo_joined:
-		var said := "お兄ちゃんが作ったの？ …ふーん。うん、おいしい"
-		if main == "dango":
-			said = "お団子、お兄ちゃんが作ったの？ …まんまるだね。うん、おいしい"
-		lines.append(["妹ぐま", said])
-		if daifuku != "":
-			lines.append(["妹ぐま", "…大福。あんこ、たっぷり。お兄ちゃん、これ、また作って"])
-		lines.append(["ひつじマスター", "すてきなお茶会だったね"])
-	else:
-		lines.append(["ひつじマスター", "すてきなお茶会だったね。そういえば、妹ぐまちゃんが来られなくて残念がってたよ"])
-	lines.append(["もみじ", "7日間、おつかれさまでした"])
-	_talk(lines, _summary)
+	party_main = main
+	log_lines.append("お茶会（メイン: %s）" % (sweet_name(main) if main != "" else "もみじのお菓子"))
+	story("party", _summary)
 
 
 func _summary() -> void:
@@ -782,25 +708,16 @@ func shop() -> void:
 	shop_visits += 1
 	if shop_visits == 1:
 		log_lines.append("%d日目%s カードショップ（わらび餅）" % [day, SLOT_NAMES[slot]])
-		var lines: Array = [
-			["うさぎさん", "いらっしゃいませ！ …えっ、もみじさんのお店でお茶会の修行を？"],
-			["うさぎさん", "それなら、お家でもかんたんに作れる和菓子、教えちゃいます。電子レンジで作るわらび餅です！"],
-			["うさぎさん", "わらび餅粉と砂糖と水をよく混ぜて、レンジで1分。取り出して混ぜて、もう一度。透明になったら水で冷やして、ちぎってきなこ！"],
-		]
-		# 最終日に来たときは、次の朝が来ないのでオリパの話はしない
+		# 最終日に来たときは、次の朝が来ないのでオリパの話はしない（台本の last_day）
 		if day < DAYS:
 			oripa_day = day
-			lines.append(["うさぎさん", "ほかにも、なにか応援できること、考えてみますね！"])
-		_talk(lines, _warabi_start)
+		story("shop_first", _warabi_start)
 	elif oripa_started:
 		log_lines.append("%d日目%s カードショップ（特別オリパ）" % [day, SLOT_NAMES[slot]])
-		_talk([
-			["うさぎさん", "いらっしゃいませ！ 修行、順調ですか？"],
-			["うさぎさん", "お店まで来てくれたので…特別ですよ。応援オリパ、もう1回どうぞ！"],
-		], _oripa.bind("カードショップ", "お店に来てくれたお礼の1回です", _advance))
+		story("shop_special", _oripa.bind("カードショップ", "お店に来てくれたお礼の1回です", _advance))
 	else:
 		log_lines.append("%d日目%s カードショップ" % [day, SLOT_NAMES[slot]])
-		_talk([["うさぎさん", "いらっしゃいませ！ 応援できること、いま考え中なんです。楽しみにしててくださいね"]], _advance)
+		story("shop_thinking", _advance)
 
 
 # オリパを1回引く画面。カードをタップでめくる → つぎへ で cb
@@ -957,16 +874,7 @@ func _way_home() -> void:
 func _kame_event() -> void:
 	kame_met = true
 	log_lines.append("%d日目%s 帰り道でカメのおじいさんに出会った" % [day, SLOT_NAMES[slot]])
-	_talk([
-		["カメのおじいさん", "おや…いいお茶の香りがすると思うたら、おまえさんじゃったか"],
-		["カメのおじいさん", "香りにつられて歩いておったら、すっかり道に迷ってしまってのう。坂の上のお茶屋さんを知らんかね？"],
-		["", "おじいさんを、もみじさんのお店まで案内した"],
-		["もみじ", "おかえりなさい…えっ。し、師匠！？"],
-		["カメのおじいさん", "ふぉっふぉ、もみじか。りっぱなお店になったのう"],
-		["もみじ", "わたしの昔のお師匠さんなんです。お茶も和菓子も、ぜんぶ師匠に教わったんですよ"],
-		["カメのおじいさん", "案内してくれたお礼じゃ。わしのひみつの大福、教えてしんぜよう"],
-		["カメのおじいさん", "おもちの端を、まん中のあんこへ。やさしく、まあるく包むんじゃ"],
-	], _play_daifuku)
+	story("kame", _play_daifuku)
 
 
 func _play_daifuku() -> void:
@@ -986,13 +894,140 @@ func _on_daifuku(r: Dictionary) -> void:
 		_show_result(text, _test_menu)
 		return
 	daifuku = ["", "ちょっといびつだけど、おいしい", "ふっくらおいしい", "まんまるできれいな"][r.stars]
-	var praise := "うむ、はじめてにしては上出来じゃ"
-	if r.stars == 3:
-		praise = "ほう…見事な手つきじゃ。もみじの若いころより上手かもしれんのう"
-	_talk([
-		["", "\n".join(r.lines)],
-		["カメのおじいさん", praise],
-		["もみじ", "師匠…！ もう"],
-		["カメのおじいさん", "ふぉっふぉ。お茶会があるそうじゃな。わしも寄らせてもらおうかの"],
-		["", "%s、ひみつの大福ができた！\n（お茶会に出せる。カメのおじいさんも来てくれる）" % daifuku],
-	], _advance)
+	daifuku_stars = r.stars
+	_talk([["", "\n".join(r.lines)]], story.bind("daifuku_done", _advance))
+
+
+# ---------------- 台本（story/story.txt） ----------------
+# 書き方は前作と同じ: *ラベル / 名前「せりふ」/ 地の文 / - 「選択肢」 -> 行き先 / @if 旗 -> 行き先 / @goto / @end
+# @bg @ch @pic はいまは読みとばす（絵ができたら使う）。旗は story_flags() でゲームの状態から作る
+
+const STORY_PATH := "res://story/story.txt"
+var st_ops: Array = []
+var st_labels := {}
+
+
+func _load_story() -> void:
+	st_ops.clear()
+	st_labels.clear()
+	var f := FileAccess.open(STORY_PATH, FileAccess.READ)
+	if f == null:
+		push_error("台本が読めない: " + STORY_PATH)
+		return
+	var choice: Array = []
+	for raw in f.get_as_text().split("\n"):
+		var line := raw.strip_edges()
+		if line.begins_with("- ") and line.contains("->"):
+			var cp := line.substr(2).split("->")
+			choice.append([cp[0].strip_edges().trim_prefix("「").trim_suffix("」"), cp[1].strip_edges()])
+			continue
+		if choice.size() > 0:
+			st_ops.append({"t": "choice", "items": choice})
+			choice = []
+		if line == "" or line.begins_with("#"):
+			continue
+		if line.begins_with("*"):
+			st_labels[line.substr(1)] = st_ops.size()
+		elif line.begins_with("@if "):
+			var ip := line.substr(4).split("->")
+			st_ops.append({"t": "if", "cond": ip[0].strip_edges(), "to": ip[1].strip_edges()})
+		elif line.begins_with("@goto "):
+			st_ops.append({"t": "goto", "to": line.substr(6).strip_edges()})
+		elif line.begins_with("@end"):
+			st_ops.append({"t": "end"})
+		elif line.begins_with("@"):
+			continue
+		else:
+			var who := ""
+			var body := line
+			var q := line.find("「")
+			if q > 0 and q <= 16 and line.ends_with("」"):
+				var head := line.substr(0, q)
+				if not head.contains("。") and not head.contains("、"):
+					who = head
+					body = line.substr(q + 1, line.length() - q - 2)
+			st_ops.append({"t": "say", "who": who, "text": body.replace("\\n", "\n")})
+	if choice.size() > 0:
+		st_ops.append({"t": "choice", "items": choice})
+
+
+func story_flags() -> Dictionary:
+	var m := masters()
+	var brew_m := false
+	if prog.has("brew"):
+		brew_m = prog.brew.master
+	return {
+		"imo": imo_joined, "koma": ranch_done, "kame": kame_met, "warabi": warabi != "",
+		"decor": decor.size() > 0, "decor_rare": decor.has("掛け軸"),
+		"main_dango": party_main == "dango", "main_neri": party_main == "neri",
+		"main_senbei": party_main == "senbei", "main_none": party_main == "",
+		"brew_master": brew_m, "party_small": m <= 2, "party_lively": m >= 3 and m <= 4, "party_great": m >= 5,
+		"last_day": day >= DAYS, "daifuku_great": daifuku_stars >= 3,
+	}
+
+
+# ラベルから読んで、せりふの列と（あれば）選択肢を返す。旗は読みはじめの状態で決まる
+func story_lines(label: String) -> Dictionary:
+	var lines: Array = []
+	if not st_labels.has(label):
+		push_warning("台本にラベルがない: " + label)
+		return {"lines": lines, "choice": []}
+	var fl := story_flags()
+	var pc: int = st_labels[label]
+	var guard := 0
+	while pc < st_ops.size() and guard < 5000:
+		guard += 1
+		var op: Dictionary = st_ops[pc]
+		match op.t:
+			"say":
+				lines.append([op.who, op.text])
+				pc += 1
+			"if":
+				var c: String = op.cond
+				var neg := c.begins_with("!")
+				if neg:
+					c = c.substr(1)
+				var ok: bool = bool(fl.get(c, false)) != neg
+				pc = int(st_labels.get(op.to, pc + 1)) if ok else pc + 1
+			"goto":
+				pc = int(st_labels.get(op.to, st_ops.size()))
+			"end":
+				break
+			"choice":
+				return {"lines": lines, "choice": op.items}
+	return {"lines": lines, "choice": []}
+
+
+# 台本のラベルを会話画面で流して、おわったら cb
+func story(label: String, cb: Callable) -> void:
+	var r := story_lines(label)
+	var choice: Array = r.choice
+	var after: Callable = cb
+	if choice.size() > 0:
+		after = _story_choice.bind(choice, cb)
+	var lines: Array = r.lines
+	if lines.is_empty():
+		after.call()
+	else:
+		_talk(lines, after)
+
+
+# いくつかのラベルを順番に
+func story_seq(labels: Array, cb: Callable) -> void:
+	if labels.is_empty():
+		cb.call()
+		return
+	story(labels[0], story_seq.bind(labels.slice(1), cb))
+
+
+# 選択肢: 会話画面の上にボタンを出す
+func _story_choice(items: Array, cb: Callable) -> void:
+	for n in ["tap", "mark"]:
+		var node := screen.get_node_or_null(n)
+		if node:
+			node.queue_free()
+	var v := _vbox(560, 14)
+	for it in items:
+		var b := _button(it[0], 28, 96)
+		b.pressed.connect(story.bind(it[1], cb))
+		v.add_child(b)

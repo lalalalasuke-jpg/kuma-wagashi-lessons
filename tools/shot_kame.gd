@@ -41,11 +41,15 @@ func _initialize() -> void:
 	print("★2 → button: ", find_button("つぎへ") != null, " way_home? ", m.kame_seen)
 	find_button("つぎへ").pressed.emit()
 	await process_frame
-	await finish_talk()
+	while m.screen.get_node_or_null("tap") != null:
+		await finish_talk()
 	# ★3 → 帰り道
 	m._on_finished({"level": "hard", "stars": 3, "lines": ["（テスト）"]}, "brew")
 	await process_frame
 	find_button("つぎへ").pressed.emit()
+	await process_frame
+	while m.screen.get_node_or_null("tap") != null:
+		await finish_talk()
 	await shot("kame_way")
 	print("kame_seen=", m.kame_seen)
 	if OS.get_cmdline_user_args().has("miss"):
@@ -57,7 +61,7 @@ func _initialize() -> void:
 	m.screen.get_node("kame").pressed.emit()
 	await process_frame
 	await shot("kame_talk")
-	m.talk_i = 3
+	m.talk_i = 7
 	m._show_line()
 	await shot("kame_momiji")
 	await finish_talk()
