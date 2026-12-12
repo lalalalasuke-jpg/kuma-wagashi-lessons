@@ -1,6 +1,6 @@
 extends Node2D
 # 本編の骨組み: タイトル → はじまりのお話 → 7日間（午前・午後）の行き先選び → お茶会エンディング。
-# 会話は仮。寄り道は「準備中」で1回分使うだけ。あとで中身（お話・絵・寄り道）を足していく。
+# 会話は仮。寄り道は喫茶店（妹ぐま）だけ。ほかは「準備中」で1回分使うだけ。あとで中身（お話・絵・寄り道）を足していく。
 # タイトルから「修行だけ遊ぶ」で、いままでの試作メニューにも行ける。
 
 const GAMES := {
@@ -42,6 +42,10 @@ var day := 1
 var slot := 0
 var prog := {}              # id -> {"best": {lv: ★}, "exam_ok": bool, "master": bool, "tries": int}
 var log_lines: Array = []   # 遊んだ記録（エンディングのまとめ用）
+# 妹ぐま: 7日間で2回だけ、合図が出た回に喫茶店へ行くと会えて、お茶会に誘える
+var imo_slots: Array = []   # 合図が出る回（0＝1日目午前 … 13＝7日目午後）
+var imo_joined := false
+var imo_signals := 0        # 合図を何回見たか（1回目はわかりやすい言葉にする）
 var talk_lines: Array = []
 var talk_i := 0
 var talk_cb: Callable
@@ -228,6 +232,11 @@ func new_game() -> void:
 	slot = 0
 	log_lines.clear()
 	prog.clear()
+	imo_joined = false
+	imo_signals = 0
+	# 前半（2〜4日目）と後半（5〜6日目）に1回ずつ、午前か午後
+	imo_slots = [(randi_range(2, 4) - 1) * 2 + randi_range(0, 1),
+		(randi_range(5, 6) - 1) * 2 + randi_range(0, 1)]
 	for id in ORDER:
 		prog[id] = {"best": {}, "exam_ok": false, "master": false, "tries": 0}
 	_talk([
@@ -244,8 +253,25 @@ func _slot_start() -> void:
 	if day == 1 and slot == 0:
 		_talk([["もみじ", "まずはお茶摘みから。お茶会で使うお茶っ葉を、いっしょに摘みに行きましょう"]],
 			_choose_level.bind("tea"))
+	elif imo_here():
+		imo_signals += 1
+		var line := "窓の外を、見覚えのある小さなリュックが通りすぎた。
+（喫茶店のほうへ行ったみたい）"
+		if imo_signals == 1:
+			line = "喫茶店のほうから、にぎやかな声が聞こえる…
+（だれか来ているのかな？）"
+		_talk([["", line]], _select)
 	else:
 		_select()
+
+
+func slot_index() -> int:
+	return (day - 1) * 2 + slot
+
+
+# この回、喫茶店に妹ぐまがいる？
+func imo_here() -> bool:
+	return not imo_joined and slot_index() in imo_slots
 
 
 func _status(id: String) -> String:
@@ -275,7 +301,10 @@ func _select() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 16)
 	v.add_child(sp)
-	var d := _button("寄り道（準備中）", 28)
+	var c := _button("喫茶店", 28)
+	c.pressed.connect(cafe)
+	v.add_child(c)
+	var d := _button("ほかの寄り道（準備中）", 28)
 	d.pressed.connect(_detour)
 	v.add_child(d)
 	var m := 0
@@ -288,6 +317,31 @@ func _select() -> void:
 func _detour() -> void:
 	log_lines.append("%d日目%s 寄り道（準備中）" % [day, SLOT_NAMES[slot]])
 	_talk([["", "（寄り道はまだ準備中。ここで1回分使ったことにするよ）"]], _advance)
+
+
+# 喫茶店。合図の回なら妹ぐまがいてお茶会に誘える。いなければひつじマスターとお話（おみやげは仮）
+const CAFE_TALKS := [
+	["ひつじマスター", "やあ、修行はどうだい？ もみじさん、きみのことをほめていたよ"],
+	["ひつじマスター", "お茶会の招待状、みんなに届けておいたよ。楽しみにしてるってさ"],
+	["ひつじマスター", "ひと休みも大事だよ。はい、焼きたてのクッキー"],
+]
+
+
+func cafe() -> void:
+	if imo_here():
+		imo_joined = true
+		log_lines.append("%d日目%s 喫茶店（妹ぐまを誘った）" % [day, SLOT_NAMES[slot]])
+		_talk([
+			["妹ぐま", "あ、お兄ちゃん。ここのホットケーキ、気になってたんだよね"],
+			["ひつじマスター", "ちょうど、もみじさんのお店のお茶会の話をしていたところなんだ"],
+			["妹ぐま", "お茶会？ …和菓子、出る？ あんこ、ある？"],
+			["妹ぐま", "じゃあ行く。お兄ちゃんの修行の成果、見せてもらおうかな"],
+			["", "妹ぐまをお茶会に誘った！"],
+		], _advance)
+		return
+	var t: Array = CAFE_TALKS[randi() % CAFE_TALKS.size()]
+	log_lines.append("%d日目%s 喫茶店" % [day, SLOT_NAMES[slot]])
+	_talk([t], _advance)
 
 
 func _choose_level(id: String) -> void:
@@ -472,7 +526,14 @@ func _party_talk(main: String) -> void:
 		elif fav != "brew" and prog[fav].master:
 			says = "%sもあったらうれしかったな" % GAMES[fav].name
 		lines.append([g.name, says])
-	lines.append(["ひつじマスター", "すてきなお茶会だったね"])
+	if imo_joined:
+		var said := "お兄ちゃんが作ったの？ …ふーん。うん、おいしい"
+		if main == "dango":
+			said = "お団子、お兄ちゃんが作ったの？ …まんまるだね。うん、おいしい"
+		lines.append(["妹ぐま", said])
+		lines.append(["ひつじマスター", "すてきなお茶会だったね"])
+	else:
+		lines.append(["ひつじマスター", "すてきなお茶会だったね。そういえば、妹ぐまちゃんが来られなくて残念がってたよ"])
 	lines.append(["もみじ", "7日間、おつかれさまでした"])
 	_talk(lines, _summary)
 

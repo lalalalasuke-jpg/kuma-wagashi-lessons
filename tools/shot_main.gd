@@ -27,6 +27,7 @@ func _initialize() -> void:
 	root.add_child(m)
 	await shot("main_title")
 	m.new_game()
+	m.imo_slots = []
 	await shot("main_talk")
 	for i in 6:
 		m.talk_next()
