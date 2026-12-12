@@ -164,6 +164,11 @@ func _talk(lines: Array, cb: Callable) -> void:
 	pic.name = "pic"
 	pic.position = Vector2(60, 420)
 	screen.add_child(pic)
+	# 立ち絵（話している人。絵がない人は「（○○の絵）」の札）
+	var ch := TextureRect.new()
+	ch.name = "ch"
+	ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(ch)
 	var panel := Panel.new()
 	panel.position = Vector2(30, 840)
 	panel.size = Vector2(660, 360)
@@ -201,7 +206,37 @@ func _show_line() -> void:
 	talk_name.text = who
 	talk_text.text = l[1]
 	var pic: Label = screen.get_node("pic")
-	pic.text = "" if who == "" else "（%sの絵）" % who
+	var ch: TextureRect = screen.get_node("ch")
+	var tex := ch_texture(who)
+	if tex:
+		ch.texture = tex
+		ch.size = tex.get_size()
+		ch.position = Vector2(360 - tex.get_width() / 2.0, 830 - tex.get_height())
+		ch.visible = true
+		pic.text = ""
+	elif who != "":
+		pic.text = "（%sの絵）" % who
+	else:
+		pic.text = ""
+	# 地の文のときは、ひとつ前の立ち絵をそのまま出しておく
+
+
+# 話す人の名前 → 立ち絵（art/ch/）
+const CH_FILES := {
+	"もみじ": "momiji", "マスター": "hitsuji", "ひつじマスター": "hitsuji", "妹ぐま": "imouto",
+	"うさぎ": "usagi", "うさぎ（メッセージ）": "usagi", "コマ": "uma", "たぬき": "tanuki",
+	"ポン吉": "ponkichi", "きつね": "kitsune", "ふくろう": "fukurou", "ららすけ": "kuma",
+}
+var ch_cache := {}
+
+
+func ch_texture(who: String) -> Texture2D:
+	if not CH_FILES.has(who):
+		return null
+	var path := "res://art/ch/%s.png" % CH_FILES[who]
+	if not ch_cache.has(path):
+		ch_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return ch_cache[path]
 
 
 func talk_next() -> void:
