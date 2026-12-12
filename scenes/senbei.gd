@@ -31,6 +31,7 @@ var P: Dictionary
 var state := "count"        # count / grill / shoyu / done
 var count := 3.0
 var clock := 0.0
+const PUFF_LEAD := 0.15     # 合図の湯気を、ちょうどいいより何秒ぶん早く出すか
 var cakes: Array = []       # {pos, side(0/1/2=お皿), b, t0, spd, cols:[a,b], pts:[a,b], paint:Array[bool]}
 var fx: Array = []
 var brush_left := 0.0
@@ -94,6 +95,10 @@ func _process(delta: float) -> void:
 				if clock < c.t0:
 					continue
 				c.b += c.spd * delta
+				# 隠れた合図: ちょうどいい焼き色の少し前（見てから押すまでの間を見込む）に湯気がぽっぽっ
+				if not c.get("puffed", false) and c.b >= 1.0 - c.spd * PUFF_LEAD:
+					c["puffed"] = true
+					c["puff"] = clock
 				if c.b >= 1.6:
 					_say("こげちゃった…", c.pos + Vector2(-90, -SR - 20), Color("6a4a32"))
 					_turn(c, 0)
@@ -157,6 +162,7 @@ func _turn(c: Dictionary, pts: int) -> void:
 	c.pts[c.side] = pts
 	c.side += 1
 	c.b = 0.0
+	c["puffed"] = false
 
 
 func _start_shoyu() -> void:
@@ -284,7 +290,13 @@ func _draw_grill_scene() -> void:
 		if c.side >= 2 or clock < c.t0:
 			continue
 		_draw_cake(c.pos, color_of(c.b), c.side == 1)
-		if c.b > 1.1:   # けむり
+		# 合図の湯気（白くて小さい、2回）
+		if c.get("puffed", false) and clock - float(c.puff) < 0.9:
+			for k in 2:
+				var u: float = (clock - float(c.puff) - k * 0.28) / 0.6
+				if u >= 0.0 and u <= 1.0:
+					draw_circle(c.pos + Vector2(-18 + k * 36, -SR * 0.4 - u * 80), 11 + u * 12, Color(1, 1, 1, 0.9 * (1.0 - u)))
+		if c.b > 1.25:   # こげはじめの煙（グレー）
 			for k in 3:
 				var u := fmod(clock * 0.8 + k * 0.33, 1.0)
 				draw_circle(c.pos + Vector2(sin(u * 6 + k) * 16, -SR - u * 90), 10 + u * 14, Color(0.5, 0.5, 0.5, 0.35 * (1 - u)))

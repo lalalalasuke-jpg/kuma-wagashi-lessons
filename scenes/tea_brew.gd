@@ -42,6 +42,10 @@ var moving := 0.0           # 湯のみに移している最中（秒）
 var moves := 0
 var steep := 0.0            # 茶葉の開き 0〜（1.0 でちょうど）
 var steep_t := 0.0
+var twirl_t := -1.0         # 隠れた合図: 茶葉が1枚くるんと回る（-1 はまだ）
+const TWIRL_LEAD := 0.2     # ちょうどいいより何秒ぶん早く回りはじめるか
+const TWIRL_TIME := 0.6
+const TWIRL_LEAF := 3       # 回る葉っぱの番号
 var cups := [0.0, 0.0, 0.0]
 var pot := 3.0              # きゅうすに残っているお茶
 var holding := -1
@@ -83,6 +87,10 @@ func _process(delta: float) -> void:
 			elif state == "steep":
 				steep_t += delta
 				steep += P.rate * delta
+				if twirl_t < 0.0 and steep >= 1.0 - P.rate * TWIRL_LEAD:
+					twirl_t = 0.0
+				elif twirl_t >= 0.0:
+					twirl_t += delta
 				if steep >= 1.8:
 					_steep_done()
 			elif state == "pour":
@@ -269,6 +277,9 @@ func _draw_steep() -> void:
 		var d := rng2.randf_range(20, 160)
 		var p := POT_C + Vector2(cos(a), sin(a)) * d + Vector2(sin(clock + i) * 3, 0)
 		var ang := rng2.randf() * TAU
+		if i == TWIRL_LEAF and twirl_t >= 0.0 and twirl_t < TWIRL_TIME:
+			var k2 := twirl_t / TWIRL_TIME
+			ang += TAU * (1.0 - pow(1.0 - k2, 2.0))   # くるんと1回転（はじめ速く、ゆっくり止まる）
 		var dir := Vector2(cos(ang), sin(ang))
 		var n := Vector2(-dir.y, dir.x)
 		var length := 26.0
