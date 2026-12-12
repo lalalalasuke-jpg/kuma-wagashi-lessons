@@ -164,6 +164,17 @@ func _talk(lines: Array, cb: Callable) -> void:
 	pic.name = "pic"
 	pic.position = Vector2(60, 420)
 	screen.add_child(pic)
+	# 背景（台本の @bg。ラベルに @bg がないときは前の背景のまま）
+	var bgr := TextureRect.new()
+	bgr.name = "bg_img"
+	bgr.position = Vector2(0, BG_Y)
+	bgr.size = Vector2(720, 540)
+	bgr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bgr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bgr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(bgr)
+	screen.move_child(bgr, 1)   # うすい紙の色のすぐ上
+	_apply_bg()
 	# 立ち絵（話している人。絵がない人は「（○○の絵）」の札）
 	var ch := TextureRect.new()
 	ch.name = "ch"
@@ -205,6 +216,9 @@ func _show_line() -> void:
 	var who: String = l[0]
 	talk_name.text = who
 	talk_text.text = l[1]
+	if l.size() > 2 and l[2] != "":
+		cur_bg = l[2]
+		_apply_bg()
 	var pic: Label = screen.get_node("pic")
 	var ch: TextureRect = screen.get_node("ch")
 	var tex := ch_texture(who)
@@ -229,6 +243,20 @@ const CH_FILES := {
 	"カメのおじいさん": "kame",
 }
 var ch_cache := {}
+const BG_Y := 290.0          # 背景の帯（720×540）の上のはし。立ち絵の足もと（830）にそろう
+var cur_bg := ""             # いまの背景（art/bg/<名前>.jpg。ないときは紙の色のまま）
+
+
+func _apply_bg() -> void:
+	if not is_instance_valid(screen):
+		return
+	var bgr := screen.get_node_or_null("bg_img") as TextureRect
+	if bgr == null:
+		return
+	var path := "res://art/bg/%s.jpg" % cur_bg
+	if cur_bg != "" and not ch_cache.has(path):
+		ch_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	bgr.texture = ch_cache.get(path) if cur_bg != "" else null
 
 
 func ch_texture(who: String) -> Texture2D:
@@ -1008,6 +1036,8 @@ func _load_story() -> void:
 			st_ops.append({"t": "goto", "to": line.substr(6).strip_edges()})
 		elif line.begins_with("@end"):
 			st_ops.append({"t": "end"})
+		elif line.begins_with("@bg "):
+			st_ops.append({"t": "bg", "name": line.substr(4).strip_edges()})
 		elif line.begins_with("@"):
 			continue
 		else:
@@ -1047,13 +1077,17 @@ func story_lines(label: String) -> Dictionary:
 		return {"lines": lines, "choice": []}
 	var fl := story_flags()
 	var pc: int = st_labels[label]
+	var bg_now := ""
 	var guard := 0
 	while pc < st_ops.size() and guard < 5000:
 		guard += 1
 		var op: Dictionary = st_ops[pc]
 		match op.t:
 			"say":
-				lines.append([op.who, op.text])
+				lines.append([op.who, op.text, bg_now])
+				pc += 1
+			"bg":
+				bg_now = op.name
 				pc += 1
 			"if":
 				var c: String = op.cond
