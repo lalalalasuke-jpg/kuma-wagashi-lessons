@@ -88,5 +88,5 @@ func sim() -> void:
 					await process_frame
 				pc.append(g.percent())
 				await create_timer(1.0).timeout
-				m._back()
+				m._test_menu()
 			print(lv, " ", who[0], " ％ ", pc)

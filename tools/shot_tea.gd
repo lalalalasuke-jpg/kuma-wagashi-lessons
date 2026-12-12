@@ -47,7 +47,7 @@ func _initialize() -> void:
 		m.game.t_left = 0.05
 		await create_timer(0.8).timeout
 		await shot("tea_result_" + lv)
-		m._back()
+		m._test_menu()
 	quit()
 
 
@@ -64,4 +64,4 @@ func sim() -> void:
 			while g.state != "done":
 				await process_frame
 			print(lv, " ", who[0], " ", g.result())
-			m._back()
+			m._test_menu()

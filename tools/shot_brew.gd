@@ -75,7 +75,7 @@ func _initialize() -> void:
 	await create_timer(0.3).timeout
 	await shot("brew_pour")
 	g.holding = -1
-	m._back()
+	m._test_menu()
 	m._start("brew", "hard")
 	g = m.game
 	await create_timer(3.5).timeout
@@ -101,5 +101,5 @@ func sim() -> void:
 					await process_frame
 				pts.append(g.points())
 				await create_timer(1.1).timeout
-				m._back()
+				m._test_menu()
 			print(lv, " ", who[0], " 点数 ", pts)

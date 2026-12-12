@@ -99,4 +99,4 @@ func sim() -> void:
 				while g.state != "done":
 					await process_frame
 				print(lv, " ", who[0], " ", g.result())
-				m._back()
+				m._test_menu()

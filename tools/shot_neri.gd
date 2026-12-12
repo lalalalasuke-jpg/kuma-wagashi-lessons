@@ -65,7 +65,7 @@ func _initialize() -> void:
 	await shot("neri_done")
 	await create_timer(1.0).timeout
 	await shot("neri_result")
-	m._back()
+	m._test_menu()
 	m._start("neri", "hard")
 	await create_timer(9.5).timeout
 	await shot("neri_hidden")
@@ -87,5 +87,5 @@ func sim() -> void:
 					await process_frame
 				pts.append(g.points())
 				await create_timer(0.9).timeout
-				m._back()
+				m._test_menu()
 			print(lv, " ", who[0], " 点数 ", pts)
