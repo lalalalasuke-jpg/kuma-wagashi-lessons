@@ -61,6 +61,7 @@ var ranch_tries := 0
 var shop_visits := 0
 var oripa_day := 0          # さいごにメッセージで引いた日（0＝まだ会員じゃない）
 var oripa_started := false  # 応援オリパのメッセージが届いたか
+var oripa_complete_told := false   # コンプリートの朝のメッセージを出したか（出すのは1回だけ）
 var decor: Array = []       # 当たった飾りの名前（かぶりもそのまま）
 var warabi := ""            # できたわらび餅（"" はまだ）
 var warabi_step := 0
@@ -339,6 +340,7 @@ func new_game() -> void:
 	shop_visits = 0
 	oripa_day = 0
 	oripa_started = false
+	oripa_complete_told = false
 	decor.clear()
 	warabi = ""
 	kame_met = false
@@ -365,15 +367,14 @@ func _slot_start() -> void:
 			oripa_started = true
 			story("oripa_first", _oripa.bind("うさぎさんからメッセージ", "お茶会応援オリパ、記念の1回目です！", _slot_start))
 			return
+		if not decor_complete():
+			_oripa_morning()
 			return
-		var msgs := [
-			"おはようございます！ 今日の応援オリパです。修行、がんばってくださいね",
-			"おはようございます。今日はなにが出るかな？ どうぞ！",
-			"お茶会まで、あと%d日ですね。今日の1枚、引いてください！" % (DAYS - day + 1),
-			"おはようございます！ 店長もお茶会、楽しみにしてるそうですよ。今日の1枚です",
-		]
-		_oripa("うさぎさんからメッセージ", msgs[day % msgs.size()], _slot_start)
-		return
+		# 全部そろえた次の朝に1回だけ、お祝いのメッセージ（オリパはなし）。そのあとはメッセージなし
+		if not oripa_complete_told:
+			oripa_complete_told = true
+			story("oripa_complete", _slot_start)
+			return
 	if day == 1 and slot == 0:
 		seen_first["tea"] = true
 		story("first_tea", _choose_level.bind("tea"))
@@ -382,6 +383,17 @@ func _slot_start() -> void:
 		story("imo_signal_%d" % mini(imo_signals, 2), _select)
 	else:
 		_select()
+
+
+# 朝のうさぎさんのメッセージ＋オリパ1回
+func _oripa_morning() -> void:
+	var msgs := [
+		"おはようございます！ 今日の応援オリパです。修行、がんばってくださいね",
+		"おはようございます。今日はなにが出るかな？ どうぞ！",
+		"お茶会まで、あと%d日ですね。今日の1枚、引いてください！" % (DAYS - day + 1),
+		"おはようございます！ 店長もお茶会、楽しみにしてるそうですよ。今日の1枚です",
+	]
+	_oripa("うさぎさんからメッセージ", msgs[day % msgs.size()], _slot_start)
 
 
 func slot_index() -> int:
@@ -807,15 +819,25 @@ var force_decor := {}       # テスト用: 引く飾りを決めうちにする
 func pull_decor() -> Dictionary:
 	if not force_decor.is_empty():
 		return force_decor
+	var left: Array = DECOR.filter(func(d): return not decor.has(d.name))
+	if left.is_empty():
+		return DECOR[0]
 	var total := 0
-	for d in DECOR:
+	for d in left:
 		total += int(d.weight)
 	var x := randi() % total
-	for d in DECOR:
+	for d in left:
 		x -= int(d.weight)
 		if x < 0:
 			return d
-	return DECOR[0]
+	return left[0]
+
+
+func decor_complete() -> bool:
+	for d in DECOR:
+		if not decor.has(d.name):
+			return false
+	return true
 
 
 func shop() -> void:
@@ -826,6 +848,9 @@ func shop() -> void:
 		if day < DAYS:
 			oripa_day = day
 		story("shop_first", _warabi_start)
+	elif oripa_started and decor_complete():
+		log_lines.append("%d日目%s カードショップ" % [day, SLOT_NAMES[slot]])
+		story("shop_complete", _advance)
 	elif oripa_started:
 		log_lines.append("%d日目%s カードショップ（特別オリパ）" % [day, SLOT_NAMES[slot]])
 		story("shop_special", _oripa.bind("カードショップ", "お店に来てくれたお礼の1回です", _advance))
@@ -889,9 +914,10 @@ func _flip(card: Button, next: Button) -> void:
 	img.size = Vector2(300, 300)
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(img)
-	var bottom := _label(n + ("\n（もう持ってる。かざる数がふえた）" if dup else ""), 34 if not dup else 26)
+	var done := decor_complete()
+	var bottom := _label(n + ("\nこれで全部そろった！" if done else ""), 34)
 	bottom.custom_minimum_size = Vector2(600, 0)
-	bottom.position = Vector2(0, 395 if not dup else 390)
+	bottom.position = Vector2(0, 395 if not done else 382)
 	card.add_child(bottom)
 	# ぽんっと出る
 	img.pivot_offset = img.size / 2
