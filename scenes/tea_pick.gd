@@ -18,7 +18,7 @@ const LEVELS := {
 		"old": Color("3d7a3a"), "bud_col": Color("a9d862"), "sway": 0.0, "stars": [8, 13, 18], "olds": ["one", "two"]},
 	"hard":   {"name": "むずかしい", "time": 30.0, "slots": 9, "bud": 0.5, "size": 0.85, "life": 4.0,
 		"old": Color("5c9a46"), "bud_col": Color("9ccf58"), "sway": 10.0, "stars": [10, 15, 20], "olds": ["one", "two", "same"]},
-	"exam":   {"name": "マスター試験", "time": 30.0, "slots": 9, "bud": 0.5, "size": 0.85, "life": 3.6,
+	"exam":   {"name": "皆伝試験", "time": 30.0, "slots": 9, "bud": 0.5, "size": 0.85, "life": 3.6,
 		"old": Color("5c9a46"), "bud_col": Color("9ccf58"), "sway": 12.0, "stars": [10, 15, 20],
 		"pass": 18, "max_miss": 2, "olds": ["one", "two", "same"]},
 }

@@ -65,7 +65,7 @@ var decor: Array = []       # 当たった飾りの名前（かぶりもその�
 var warabi := ""            # できたわらび餅（"" はまだ）
 var warabi_step := 0
 var warabi_miss := 0
-# 隠し師匠（カメのおじいさん）: お茶をいれるをマスターしたあと、★3のおいしいお茶をいれた帰り道に現れる
+# 隠し師匠（カメのおじいさん）: お茶をいれるで免許皆伝したあと、★3のおいしいお茶をいれた帰り道に現れる
 var kame_met := false
 var kame_seen := 0          # 帰り道で見かけた回数
 var daifuku := ""           # ひみつの大福のできばえ（"" はまだ）
@@ -281,7 +281,7 @@ func new_game() -> void:
 	seen_first.clear()
 	party_main = ""
 	daifuku_stars = 0
-	story("start", _talk.bind([["", "午前と午後に1回ずつ、行き先を選べるよ。\n「ふつう」以上で★3を取るとマスター試験に挑戦できて、合格するとマスター！"]], _slot_start))
+	story("start", _talk.bind([["", "午前と午後に1回ずつ、行き先を選べるよ。\n「ふつう」以上で★3を取ると皆伝試験に挑戦できて、合格すると免許皆伝！"]], _slot_start))
 
 
 func _slot_start() -> void:
@@ -324,7 +324,7 @@ func imo_here() -> bool:
 func _status(id: String) -> String:
 	var p: Dictionary = prog[id]
 	if p.master:
-		return "マスター！"
+		return "免許皆伝"
 	if p.exam_ok:
 		return "試験に挑戦できる"
 	var best := ""
@@ -361,7 +361,7 @@ func _select() -> void:
 	for id in ORDER:
 		if prog[id].master:
 			m += 1
-	v.add_child(_label("マスターした修行: %d / 5" % m, 28, BROWN))
+	v.add_child(_label("免許皆伝: %d / 5" % m, 28, BROWN))
 
 
 func _detour() -> void:
@@ -406,10 +406,10 @@ func _choose_level(id: String) -> void:
 		var b := _button(txt, 30)
 		if lv == "exam" and mode == "game":
 			if p.master:
-				b.text = "マスター試験（合格ずみ）"
+				b.text = "皆伝試験（合格ずみ）"
 				b.disabled = true
 			elif not p.exam_ok:
-				b.text = "マスター試験（ふつう以上で★3）"
+				b.text = "皆伝試験（ふつう以上で★3）"
 				b.disabled = true
 		b.pressed.connect(_play.bind(id, lv))
 		v.add_child(b)
@@ -440,10 +440,10 @@ func _on_finished(r: Dictionary, id: String) -> void:
 	var after: Array = []        # 結果のあとに流す台本のラベル
 	var p: Dictionary = prog[id]
 	if r.has("pass"):
-		note = "合格！ %sマスター" % GAMES[id].name if r.pass else "おしい…不合格"
+		note = "合格！ %s 免許皆伝" % GAMES[id].name if r.pass else "おしい…不合格"
 		after.append("master_" + id if r.pass else "exam_ng")
 	elif unlocked:
-		note = "マスター試験に挑戦できるようになった！"
+		note = "皆伝試験に挑戦できるようになった！"
 		after.append("unlock")
 	if id == "tea" and p.tries == 1:
 		note += ("\n" if note != "" else "") + "お茶会用のお茶っ葉が手に入った！"
@@ -510,7 +510,7 @@ func _advance() -> void:
 
 # ---------------- お茶会 ----------------
 
-# お菓子の出来ぐあい（メインを決める用）。マスターがいちばん上
+# お菓子の出来ぐあい（メインを決める用）。免許皆伝がいちばん上
 func rating(id: String) -> int:
 	var p: Dictionary = prog[id]
 	var best := 0
@@ -608,7 +608,7 @@ func _summary() -> void:
 	_clear()
 	var v := _vbox(80, 10)
 	v.add_child(_label("おしまい（仮）", 44, BROWN))
-	v.add_child(_label("マスター %d / 5" % masters(), 34))
+	v.add_child(_label("免許皆伝 %d / 5" % masters(), 34))
 	var extra: Array = []
 	if imo_joined:
 		extra.append("妹ぐま")

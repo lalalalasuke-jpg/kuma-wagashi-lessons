@@ -23,7 +23,7 @@ const LEVELS := {
 		"time": 50.0, "liquor": Color("c8c95a"), "stars": [3, 6, 8]},
 	"hard":   {"name": "むずかしい", "tea": "玉露", "temp": 60.0, "rate": 0.15, "swatch": false, "loose": 1.0,
 		"time": 50.0, "liquor": Color("b5cf6a"), "stars": [3, 6, 8]},
-	"exam":   {"name": "マスター試験", "tea": "玉露", "temp": 60.0, "rate": 0.16, "swatch": false, "loose": 0.8,
+	"exam":   {"name": "皆伝試験", "tea": "玉露", "temp": 60.0, "rate": 0.16, "swatch": false, "loose": 0.8,
 		"time": 45.0, "liquor": Color("b5cf6a"), "stars": [3, 6, 8], "pass": 8},
 }
 const COOL := 0.5

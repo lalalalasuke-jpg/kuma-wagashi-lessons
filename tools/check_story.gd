@@ -68,7 +68,7 @@ func _initialize() -> void:
 		m.decor = ["掛け軸"] if case[4] else []
 		m.warabi = "x" if case[4] else ""
 		var r: Dictionary = m.story_lines("party")
-		print("---- マスター%d メイン%s 牧場%s カメ%s 妹など%s（%d行）" % [mcount, case[1], case[2], case[3], case[4], r.lines.size()])
+		print("---- 皆伝%d メイン%s 牧場%s カメ%s 妹など%s（%d行）" % [mcount, case[1], case[2], case[3], case[4], r.lines.size()])
 		for l in r.lines:
 			print("  ", l[0], "「", l[1].replace("\n", " "), "」" if l[0] != "" else "")
 	quit()

@@ -18,7 +18,7 @@ const LEVELS := {
 	"easy":   {"name": "やさしい", "count": 3, "speed": 0.15, "win": 0.22, "gap": 1.6, "brush": 10.0, "stars": [50, 72, 86]},
 	"normal": {"name": "ふつう", "count": 4, "speed": 0.18, "win": 0.17, "gap": 1.3, "brush": 9.0, "stars": [50, 72, 86]},
 	"hard":   {"name": "むずかしい", "count": 5, "speed": 0.21, "win": 0.14, "gap": 1.0, "brush": 8.0, "stars": [50, 72, 86]},
-	"exam":   {"name": "マスター試験", "count": 5, "speed": 0.22, "win": 0.13, "gap": 0.9, "brush": 7.0, "stars": [50, 72, 86],
+	"exam":   {"name": "皆伝試験", "count": 5, "speed": 0.22, "win": 0.13, "gap": 0.9, "brush": 7.0, "stars": [50, 72, 86],
 		"pass": 80},
 }
 const BRUSH_R := 34.0

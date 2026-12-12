@@ -25,7 +25,7 @@ const LEVELS := {
 	"easy":   {"name": "やさしい", "time": 45.0, "kinds": ["sakura", "ume"], "near": 1, "hide": 0.0, "loose": 1.5, "stars": [3, 6, 8]},
 	"normal": {"name": "ふつう", "time": 40.0, "kinds": ["sakura", "ume", "kikyo", "tsubaki"], "near": 2, "hide": 0.0, "loose": 1.0, "stars": [3, 6, 8]},
 	"hard":   {"name": "むずかしい", "time": 40.0, "kinds": ["kikyo", "tsubaki", "kiku"], "near": 2, "hide": 5.0, "loose": 1.0, "stars": [3, 6, 8]},
-	"exam":   {"name": "マスター試験", "time": 35.0, "kinds": ["tsubaki", "kiku"], "near": 2, "hide": 4.0, "loose": 0.9, "stars": [3, 6, 8],
+	"exam":   {"name": "皆伝試験", "time": 35.0, "kinds": ["tsubaki", "kiku"], "near": 2, "hide": 4.0, "loose": 0.9, "stars": [3, 6, 8],
 		"pass": 8},
 }
 

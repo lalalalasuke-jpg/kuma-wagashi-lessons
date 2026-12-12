@@ -19,7 +19,7 @@ const LEVELS := {
 	"easy":   {"name": "やさしい", "time": 45.0, "turns": 2.0, "speed": 220.0, "tol": 40.0, "stars": [3, 6, 8]},
 	"normal": {"name": "ふつう", "time": 40.0, "turns": 3.0, "speed": 320.0, "tol": 28.0, "stars": [3, 6, 8]},
 	"hard":   {"name": "むずかしい", "time": 35.0, "turns": 3.5, "speed": 420.0, "tol": 20.0, "stars": [3, 6, 8]},
-	"exam":   {"name": "マスター試験", "time": 35.0, "turns": 4.0, "speed": 480.0, "tol": 18.0, "stars": [3, 6, 8],
+	"exam":   {"name": "皆伝試験", "time": 35.0, "turns": 4.0, "speed": 480.0, "tol": 18.0, "stars": [3, 6, 8],
 		"pass": 8},
 }
 
