@@ -287,6 +287,7 @@ const CH_FILES := {
 	"カメのおじいさん": "kame",
 }
 var ch_cache := {}
+const TRAIN_BG := {"tea": "tea_field", "dango": "momiji_kitchen", "neri": "momiji_kitchen", "senbei": "momiji_kitchen", "brew": "momiji_shop"}
 const BG_MUSIC := {"way_home": "evening", "home": "evening", "momiji_shop_party": "party"}  # 背景ごとの曲（ないものは day）
 const BG_Y := 290.0          # 背景の帯（720×540）の上のはし。立ち絵の足もと（830）にそろう
 var cur_bg := ""             # いまの背景（art/bg/<名前>.jpg。ないときは紙の色のまま）
@@ -564,6 +565,8 @@ func _on_finished(r: Dictionary, id: String) -> void:
 		return
 	var unlocked := apply_result(id, r)
 	_result_sound(r, unlocked)
+	# 結果のあとのもみじのひとことは、修行した場所で（台本に @bg がないので、ここで決める）
+	cur_bg = TRAIN_BG[id]
 	var note := ""
 	var after: Array = []        # 結果のあとに流す台本のラベル
 	var p: Dictionary = prog[id]
