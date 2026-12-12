@@ -60,6 +60,7 @@ var ranch_tries := 0
 # 次の日から毎朝、うさぎさんからメッセージが来て1回引ける。お店に行くと特別にもう1回
 var shop_visits := 0
 var oripa_day := 0          # さいごにメッセージで引いた日（0＝まだ会員じゃない）
+var oripa_started := false  # 応援オリパのメッセージが届いたか
 var decor: Array = []       # 当たった飾りの名前（かぶりもそのまま）
 var warabi := ""            # できたわらび餅（"" はまだ）
 var warabi_step := 0
@@ -255,6 +256,7 @@ func new_game() -> void:
 	ranch_tries = 0
 	shop_visits = 0
 	oripa_day = 0
+	oripa_started = false
 	decor.clear()
 	warabi = ""
 	imo_signals = 0
@@ -277,6 +279,15 @@ func _slot_start() -> void:
 	# 朝いちばんに、うさぎさんからオリパのメッセージ
 	if slot == 0 and oripa_day > 0 and oripa_day < day:
 		oripa_day = day
+		if not oripa_started:
+			# 最初のメッセージ: 応援のためのオリパを作ったので、1日1回引いてね
+			oripa_started = true
+			_talk([
+				["うさぎさん（メッセージ）", "おはようございます！ 昨日はありがとうございました。わらび餅、うまくできました？"],
+				["うさぎさん（メッセージ）", "あれから考えて…お茶会を応援したくて、特別なオリパを作っちゃいました！ 当たるのは、お茶会の飾りです"],
+				["うさぎさん（メッセージ）", "いつものログインオリパみたいに、1日1回、ここから引いてくださいね"],
+			], _oripa.bind("うさぎさんからメッセージ", "お茶会応援オリパ、記念の1回目です！", _slot_start))
+			return
 		var msgs := [
 			"おはようございます！ 今日の応援オリパです。修行、がんばってくださいね",
 			"おはようございます。今日はなにが出るかな？ どうぞ！",
@@ -751,21 +762,26 @@ func pull_decor() -> Dictionary:
 func shop() -> void:
 	shop_visits += 1
 	if shop_visits == 1:
-		oripa_day = day
-		log_lines.append("%d日目%s カードショップ（わらび餅・応援オリパ）" % [day, SLOT_NAMES[slot]])
-		_talk([
+		log_lines.append("%d日目%s カードショップ（わらび餅）" % [day, SLOT_NAMES[slot]])
+		var lines: Array = [
 			["うさぎさん", "いらっしゃいませ！ …えっ、もみじさんのお店でお茶会の修行を？"],
 			["うさぎさん", "それなら、お家でもかんたんに作れる和菓子、教えちゃいます。電子レンジで作るわらび餅です！"],
 			["うさぎさん", "わらび餅粉と砂糖と水をよく混ぜて、レンジで1分。取り出して混ぜて、もう一度。透明になったら水で冷やして、ちぎってきなこ！"],
-			["うさぎさん", "それと…じゃーん。お茶会を応援したくて、特別なオリパを作ったんです。当たるのは、お茶会の飾りですよ"],
-			["うさぎさん", "明日から毎朝、メッセージで1回ずつ引かせてあげますね。今日は来てくれたので、さっそく1回どうぞ！"],
-		], _oripa.bind("カードショップ", "お茶会応援オリパ、記念の1回目です！", _warabi_start))
-	else:
-		log_lines.append("%d日目%s カードショップ" % [day, SLOT_NAMES[slot]])
+		]
+		# 最終日に来たときは、次の朝が来ないのでオリパの話はしない
+		if day < DAYS:
+			oripa_day = day
+			lines.append(["うさぎさん", "ほかにも、なにか応援できること、考えてみますね！"])
+		_talk(lines, _warabi_start)
+	elif oripa_started:
+		log_lines.append("%d日目%s カードショップ（特別オリパ）" % [day, SLOT_NAMES[slot]])
 		_talk([
 			["うさぎさん", "いらっしゃいませ！ 修行、順調ですか？"],
 			["うさぎさん", "お店まで来てくれたので…特別ですよ。応援オリパ、もう1回どうぞ！"],
 		], _oripa.bind("カードショップ", "お店に来てくれたお礼の1回です", _advance))
+	else:
+		log_lines.append("%d日目%s カードショップ" % [day, SLOT_NAMES[slot]])
+		_talk([["うさぎさん", "いらっしゃいませ！ 応援できること、いま考え中なんです。楽しみにしててくださいね"]], _advance)
 
 
 # オリパを1回引く画面。カードをタップでめくる → つぎへ で cb

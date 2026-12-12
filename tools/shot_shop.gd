@@ -37,12 +37,9 @@ func _initialize() -> void:
 	m._advance()
 	await process_frame
 	m.shop()
+	await shot("shop_first")
+	print("first visit lines: ", m.talk_lines.size(), " last: ", m.talk_lines[-1])
 	await finish_talk()
-	await shot("shop_oripa")
-	find_button("タップ").pressed.emit()
-	await shot("shop_oripa_open")
-	print("decor: ", m.decor)
-	find_button("つぎへ").pressed.emit()
 	await finish_talk()
 	# わらび餅: 1回まちがえてから正しく
 	for step in 5:
@@ -56,10 +53,12 @@ func _initialize() -> void:
 	await finish_talk()
 	print("day=", m.day, " slot=", m.slot)
 	await finish_talk()   # 2日目の朝
+	await shot("shop_morning_msg")
+	print("morning msg: ", m.talk_lines[1])
+	await finish_talk()   # メッセージ
 	await shot("shop_morning")
-	print("morning head: ", m.oripa_day)
 	find_button("タップ").pressed.emit()
-	await process_frame
+	await shot("shop_oripa_open")
 	find_button("つぎへ").pressed.emit()
 	await process_frame
 	# 2回目の来店
@@ -69,6 +68,12 @@ func _initialize() -> void:
 	await process_frame
 	print("decor: ", m.decor, " best=", m.best_decor())
 	m.decor.append("掛け軸")
+	# 最終日にはじめて行ったら、オリパの話はしない
+	m.new_game()
+	m.day = 7
+	m.slot = 0
+	m.shop()
+	print("day7 last line: ", m.talk_lines[-1], " oripa_day=", m.oripa_day)
 	m._party_talk("dango")
 	for l in m.talk_lines:
 		print(l)
