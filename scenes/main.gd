@@ -769,12 +769,12 @@ func _start(id: String, lv: String) -> void:
 
 # 飾り（★の数がレア度）。weight は出やすさ
 const DECOR := [
-	{"name": "一輪挿し", "rank": 1, "weight": 22},
-	{"name": "のれん", "rank": 1, "weight": 22},
-	{"name": "風鈴", "rank": 1, "weight": 22},
-	{"name": "ちょうちん", "rank": 2, "weight": 12},
-	{"name": "和傘", "rank": 2, "weight": 12},
-	{"name": "掛け軸", "rank": 3, "weight": 10},
+	{"name": "一輪挿し", "rank": 1, "weight": 22, "img": "ichirin"},
+	{"name": "のれん", "rank": 1, "weight": 22, "img": "noren"},
+	{"name": "風鈴", "rank": 1, "weight": 22, "img": "furin"},
+	{"name": "ちょうちん", "rank": 2, "weight": 12, "img": "chochin"},
+	{"name": "和傘", "rank": 2, "weight": 12, "img": "wagasa"},
+	{"name": "掛け軸", "rank": 3, "weight": 10, "img": "kakejiku"},
 ]
 # わらび餅の手順: [正しい手順, まちがい, まちがい]
 const WARABI := [
@@ -801,7 +801,12 @@ func best_decor() -> String:
 	return best
 
 
+var force_decor := {}       # テスト用: 引く飾りを決めうちにする
+
+
 func pull_decor() -> Dictionary:
+	if not force_decor.is_empty():
+		return force_decor
 	var total := 0
 	for d in DECOR:
 		total += int(d.weight)
@@ -870,7 +875,28 @@ func _flip(card: Button, next: Button) -> void:
 	var dup := decor.has(n)
 	decor.append(n)
 	var rare: String = ["", "", "レア！", "すごくレア！！"][rank]
-	card.text = "%s\n\n%s\n\n%s%s" % ["★".repeat(rank), n, rare, "\n（もう持ってる。かざる数がふえた）" if dup else ""]
+	# めくったカード: 上に★、まん中に飾りの絵、下に名前（art/decor/ の絵）
+	card.text = ""
+	var top := _label("★".repeat(rank) + ("　" + rare if rare != "" else ""), 32, ACCENT)
+	top.custom_minimum_size = Vector2(600, 0)
+	top.position = Vector2(0, 22)
+	card.add_child(top)
+	var img := TextureRect.new()
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	img.texture = load("res://art/decor/%s.png" % d.img)
+	img.position = Vector2(150, 80)
+	img.size = Vector2(300, 300)
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(img)
+	var bottom := _label(n + ("\n（もう持ってる。かざる数がふえた）" if dup else ""), 34 if not dup else 26)
+	bottom.custom_minimum_size = Vector2(600, 0)
+	bottom.position = Vector2(0, 395 if not dup else 390)
+	card.add_child(bottom)
+	# ぽんっと出る
+	img.pivot_offset = img.size / 2
+	img.scale = Vector2(0.7, 0.7)
+	create_tween().tween_property(img, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var col: Color = [Color("fff3dc"), Color("fff3dc"), Color("dcefff"), Color("fff0b0")][rank]
 	card.add_theme_stylebox_override("normal", _sbox(col, Color("e0c060")))
 	card.add_theme_stylebox_override("hover", _sbox(col, Color("e0c060")))
