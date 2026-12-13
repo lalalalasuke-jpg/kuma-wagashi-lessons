@@ -98,14 +98,14 @@ X: @lalakurosoft
 
 ## X の告知文（画像つき: note-header または cover_ja・3_tea_ja・6_oripa_ja・8_party_ja）
 
-日本語（URL は公開後に入れる）:
+日本語:
 ```text
 新作ゲーム「くま紳士の和菓子修行」🍡
 
 もみじさんのお店のお茶会のため、7日間の和菓子修行🐻
 お茶摘み・お団子・練り切り・おせんべい・お茶をいれる。目指せ免許皆伝！
 和風のBGMつき。ブラウザですぐ遊べます！
-▶ （PLiCy の URL）
+▶ https://plicy.net/GamePlay/243937
 
 #フリーゲーム #PLiCy
 ```
