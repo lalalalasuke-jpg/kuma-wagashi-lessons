@@ -99,7 +99,8 @@ func mark_seen(key: String) -> void:
 
 func _ready() -> void:
 	save.load(SAVE_PATH)
-	Tr.lang = str(save.get_value("seen", "lang", "ja"))
+	# ことば: えらんだことがあればそれ、なければブラウザの言語（日本語以外なら英語）
+	Tr.lang = str(save.get_value("seen", "lang", "ja" if OS.get_locale_language() == "ja" else "en"))
 	_load_story()
 	ui = CanvasLayer.new()
 	add_child(ui)
