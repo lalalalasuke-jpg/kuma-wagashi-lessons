@@ -467,12 +467,30 @@ func _title() -> void:
 	_clear()
 	Snd.bgm("day")
 	mode = "game"
-	var v := _vbox(260, 24)
-	v.add_child(_label("くま紳士の\n和菓子修行", 64, BROWN))
-	v.add_child(_label("もみじさんのお店で、7日間の修行", 30, Color("8a6a5a")))
-	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(0, 220)
-	v.add_child(sp)
+	# 題名 → 一枚絵（和服のららすけ）→ ひとこと → ボタン
+	var tl := _label("くま紳士の\n和菓子修行", 66, BROWN)
+	tl.position = Vector2(60, 110)
+	screen.add_child(tl)
+	var frame := Panel.new()
+	frame.position = Vector2(0, 345)
+	frame.size = Vector2(720, 417)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = ACCENT
+	frame.add_theme_stylebox_override("panel", fs)
+	screen.add_child(frame)
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.texture = load("res://art/pic/title.jpg")
+	art.position = Vector2(0, 351)
+	art.size = Vector2(720, 405)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(art)
+	var sub := _label("もみじさんのお店で、7日間の修行", 30, Color("8a6a5a"))
+	sub.position = Vector2(60, 790)
+	screen.add_child(sub)
+	var v := _vbox(880, 22)
 	var b := _button("はじめる", 36, 100)
 	b.pressed.connect(new_game)
 	v.add_child(b)
