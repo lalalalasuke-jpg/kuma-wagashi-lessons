@@ -1,7 +1,7 @@
 extends Node2D
 # 本編の骨組み: タイトル → はじまりのお話 → 7日間（午前・午後）の行き先選び → お茶会エンディング。
 # 会話は仮。寄り道は喫茶店（妹ぐま）だけ。ほかは「準備中」で1回分使うだけ。あとで中身（お話・絵・寄り道）を足していく。
-# タイトルから「修行だけ遊ぶ」で、いままでの試作メニューにも行ける。
+# タイトルから「練習」で、修行だけ遊べる（ひみつの大福・お手伝いは本編で出会ってから）。
 
 const GAMES := {
 	"tea": {"name": "お茶摘み", "script": preload("res://scenes/tea_pick.gd"),
@@ -80,7 +80,25 @@ var talk_name: Label
 var talk_text: Label
 
 
+# ---- セーブ（ブラウザに残る小さなメモ）: 遊んだことがあるか・練習に出してよいもの
+const SAVE_PATH := "user://save.cfg"
+var save := ConfigFile.new()
+var skip_intro := false
+
+
+func seen(key: String) -> bool:
+	return bool(save.get_value("seen", key, false))
+
+
+func mark_seen(key: String) -> void:
+	if seen(key):
+		return
+	save.set_value("seen", key, true)
+	save.save(SAVE_PATH)
+
+
 func _ready() -> void:
+	save.load(SAVE_PATH)
 	_load_story()
 	ui = CanvasLayer.new()
 	add_child(ui)
@@ -458,7 +476,7 @@ func _title() -> void:
 	var b := _button("はじめる", 36, 100)
 	b.pressed.connect(new_game)
 	v.add_child(b)
-	var t := _button("修行だけ遊ぶ（テスト）", 28)
+	var t := _button("練習（修行だけ遊ぶ）", 28)
 	t.pressed.connect(_test_menu)
 	v.add_child(t)
 
@@ -492,6 +510,33 @@ func new_game() -> void:
 	seen_first.clear()
 	party_main = ""
 	daifuku_stars = 0
+	if seen("intro"):
+		_ask_skip()
+		return
+	_intro()
+
+
+# 2回目からは、はじまりのお話をとばせる
+func _ask_skip() -> void:
+	_clear()
+	var v := _vbox(330, 22)
+	v.add_child(_label("はじまりのお話", 44, BROWN))
+	v.add_child(_label("もみじさんのお店に来るまでのお話を、もう一度見る？", 28, Color("6a5040")))
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, 40)
+	v.add_child(sp)
+	var a := _button("お話を見る", 32, 96)
+	a.pressed.connect(_intro)
+	v.add_child(a)
+	var b := _button("とばして、修行から始める", 32, 96)
+	b.pressed.connect(func():
+		skip_intro = true
+		_slot_start())
+	v.add_child(b)
+
+
+func _intro() -> void:
+	skip_intro = false
 	story("start", _talk.bind([["", "午前と午後に1回ずつ、行き先を選べるよ。\n「ふつう」以上で★3を取ると皆伝試験に挑戦できて、合格すると免許皆伝！"]], _slot_start))
 
 
@@ -514,7 +559,11 @@ func _slot_start() -> void:
 			return
 	if day == 1 and slot == 0:
 		seen_first["tea"] = true
-		story("first_tea", _choose_level.bind("tea"))
+		mark_seen("intro")   # ここまで来たら、次からはお話をとばせる
+		if skip_intro:
+			_choose_level("tea")
+		else:
+			story("first_tea", _choose_level.bind("tea"))
 	elif imo_here():
 		imo_signals += 1
 		story("imo_signal_%d" % mini(imo_signals, 2), _select)
@@ -800,6 +849,7 @@ func _on_help(r: Dictionary) -> void:
 	if mode == "test":
 		_show_result("お手伝い\n\n" + "\n".join(r.lines) + "\n\n" + ("成功！" if r.success else "失敗…"), _test_menu)
 		return
+	mark_seen("help")
 	ranch_tries += 1
 	log_lines.append("%d日目%s 牧場のお手伝い（%s）" % [day, SLOT_NAMES[slot], "成功" if r.success else "失敗"])
 	if r.success:
@@ -909,23 +959,26 @@ func _show_log() -> void:
 	pop.add_child(close)
 
 
-# ---------------- 修行だけ遊ぶ（テスト） ----------------
+# ---------------- 練習（修行だけ遊ぶ） ----------------
+# ひみつの大福・牧場のお手伝いは、本編で一度出会ってから並ぶ（ネタバレしないように）
 
 func _test_menu() -> void:
 	mode = "test"
 	_clear()
 	var v := _vbox(80, 12)
-	v.add_child(_label("修行だけ遊ぶ", 44, BROWN))
+	v.add_child(_label("練習", 44, BROWN))
 	for id in ORDER:
 		var b := _button(GAMES[id].name, 30, 92)
 		b.pressed.connect(_choose_level.bind(id))
 		v.add_child(b)
-	var df := _button("ひみつの大福", 30, 92)
-	df.pressed.connect(_play_daifuku)
-	v.add_child(df)
-	var h := _button("牧場のお手伝い", 30, 92)
-	h.pressed.connect(_play_help)
-	v.add_child(h)
+	if seen("help"):
+		var h := _button("牧場のお手伝い", 30, 92)
+		h.pressed.connect(_play_help)
+		v.add_child(h)
+	if seen("daifuku"):
+		var df := _button("ひみつの大福", 30, 92)
+		df.pressed.connect(_play_daifuku)
+		v.add_child(df)
 	var back := _button("タイトルへ", 28, 80)
 	back.pressed.connect(_title)
 	v.add_child(back)
@@ -1216,6 +1269,7 @@ func _on_daifuku(r: Dictionary) -> void:
 	if mode == "test":
 		_show_result(text, _test_menu)
 		return
+	mark_seen("daifuku")
 	daifuku = ["", "ちょっといびつだけど、おいしい", "ふっくらおいしい", "まんまるできれいな"][r.stars]
 	daifuku_stars = r.stars
 	_talk([["", "\n".join(r.lines)]], story.bind("daifuku_done", _advance))
