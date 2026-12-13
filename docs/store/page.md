@@ -86,7 +86,7 @@ X: @lalakurosoft
 
 ## itch.io の設定メモ
 
-- Title: The Bear Gentleman's Wagashi Lessons ／ Project URL: kuma-wagashi-lessons
+- Title: The Bear Gentleman's Wagashi Lessons ／ Project URL: kuma-wagashi-lesson（公開済み https://lalasuke.itch.io/kuma-wagashi-lesson 、2026-12-13）
 - Short description: A cozy week of Japanese sweets lessons for a tea party.
 - Kind of project: HTML ／ zip（build/kuma-wagashi-lessons-web.zip）をアップして「This file will be played in the browser」にチェック
 - Embed options: Viewport 450×800（縦）／ Mobile friendly にチェック（Orientation: Portrait）／ Fullscreen button にチェック
@@ -116,7 +116,7 @@ New game: The Bear Gentleman's Wagashi Lessons 🍡
 
 Lalasuke spends seven days learning to make Japanese sweets for a tea party. Pick tea, roll dango, shape nerikiri, and aim for mastery! Plays in your browser (EN/JP).
 
-▶ https://lalasuke.itch.io/kuma-wagashi-lessons
+▶ https://lalasuke.itch.io/kuma-wagashi-lesson
 
 #indiegame #itchio
 ```
