@@ -139,7 +139,7 @@ const UI := {
 	"もみじのお菓子": "Momiji's sweets",
 	# ---- お茶会・まとめ
 	"どれもよくできた！\nメインのお菓子はどれにする？": "They all turned out great!\nWhich should be the main sweet?",
-	"おしまい（仮）": "The End",
+	"おしまい": "The End",
 	"免許皆伝 %d / 5": "Mastered %d / 5",
 	"妹ぐま": "Little Sis",
 	"コマさん": "Koma",

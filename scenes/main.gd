@@ -1,6 +1,6 @@
 extends Node2D
 # 本編の骨組み: タイトル → はじまりのお話 → 7日間（午前・午後）の行き先選び → お茶会エンディング。
-# 会話は仮。寄り道は喫茶店（妹ぐま）だけ。ほかは「準備中」で1回分使うだけ。あとで中身（お話・絵・寄り道）を足していく。
+# 会話は story/story.txt（台本）。寄り道は喫茶店・牧場・カードショップ、隠し師匠は帰り道。
 # タイトルから「練習」で、修行だけ遊べる（ひみつの大福・お手伝いは本編で出会ってから）。
 
 const GAMES := {
@@ -27,7 +27,7 @@ const RANCH_HINTS := {
 }
 const DAYS := 7
 const SLOT_NAMES := ["午前", "午後"]
-# お客さんと好きなもの（仮）
+# お客さんと好きなもの
 const GUESTS := [
 	{"name": "うさぎさん", "fav": "neri"},
 	{"name": "たぬきさん", "fav": "dango"},
@@ -203,7 +203,7 @@ func _sbox(bg: Color, border: Color) -> StyleBoxFlat:
 	return s
 
 
-# ---------------- 会話（仮） ----------------
+# ---------------- 会話 ----------------
 # lines: [[話す人, せりふ], ...]。画面のどこをタップしても次へ。最後まで行ったら cb をよぶ
 
 func _talk(lines: Array, cb: Callable) -> void:
@@ -673,7 +673,7 @@ func _detour() -> void:
 	_talk([["", "（寄り道はまだ準備中。ここで1回分使ったことにするよ）"]], _advance)
 
 
-# 喫茶店。合図の回なら妹ぐまがいてお茶会に誘える。いなければひつじマスターとお話（おみやげは仮）
+# 喫茶店。合図の回なら妹ぐまがいてお茶会に誘える。いなければひつじマスターとお話
 const CAFE_TALKS := [
 	["ひつじマスター", "やあ、修行はどうだい？ もみじさん、きみのことをほめていたよ"],
 	["ひつじマスター", "お茶会の招待状、みんなに届けておいたよ。楽しみにしてるってさ"],
@@ -942,7 +942,7 @@ func _summary() -> void:
 	_clear()
 	Snd.bgm("party")
 	var v := _vbox(80, 10)
-	v.add_child(_label("おしまい（仮）", 44, BROWN))
+	v.add_child(_label("おしまい", 44, BROWN))
 	v.add_child(_label(Tr.f("免許皆伝 %d / 5", masters()), 34))
 	var extra: Array = []
 	if imo_joined:
