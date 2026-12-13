@@ -265,7 +265,10 @@ func _show_line() -> void:
 	_set_pic(l[3] if l.size() > 3 else "")
 	var pic: Label = screen.get_node("pic")
 	var ch: TextureRect = screen.get_node("ch")
-	var tex := ch_texture(who)
+	var msg := who.ends_with("（メッセージ）")
+	_set_wipe(CH_FILES.get(who, "") if msg else "")
+	# メッセージのときは、まん中にスマホを見ているららすけ。送り主は左上のワイプに
+	var tex := ch_texture("ららすけ" if msg else who)
 	if tex:
 		ch.texture = tex
 		ch.size = tex.get_size()
@@ -277,6 +280,64 @@ func _show_line() -> void:
 	else:
 		pic.text = ""
 	# 地の文のときは、ひとつ前の立ち絵をそのまま出しておく
+
+
+# メッセージの送り主を、左上の小さな丸い枠（ワイプ）に顔だけ出す。"" で消す
+func _set_wipe(file: String) -> void:
+	var old := screen.get_node_or_null("wipe")
+	if file == "":
+		if old:
+			old.queue_free()
+		return
+	if old and old.get_meta("file", "") == file:
+		return
+	if old:
+		old.queue_free()
+	var tex: Texture2D = load("res://art/ch/%s.png" % file)
+	var w := Panel.new()
+	w.name = "wipe"
+	w.set_meta("file", file)
+	w.position = Vector2(24, BG_Y + 20)
+	w.size = Vector2(200, 200)
+	w.clip_contents = true
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := _sbox(Color("fffaf2"), ACCENT)
+	st.set_border_width_all(5)
+	st.set_corner_radius_all(28)
+	st.shadow_color = Color(0, 0, 0, 0.3)
+	st.shadow_size = 8
+	w.add_theme_stylebox_override("panel", st)
+	screen.add_child(w)
+	# 顔のあたり（立ち絵の上のほう）が枠に入るように、少し大きめにして上をあわせる
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.texture = tex
+	var k := 190.0 / tex.get_width()
+	t.size = tex.get_size() * k
+	t.position = Vector2(100 - t.size.x / 2, -38)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.add_child(t)
+	var cap := _label("メッセージ", 20, Color("fff6e0"))
+	cap.custom_minimum_size = Vector2(200, 0)
+	var bar := ColorRect.new()
+	bar.color = Color(0.63, 0.32, 0.18, 0.9)
+	bar.position = Vector2(0, 166)
+	bar.size = Vector2(200, 34)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.add_child(bar)
+	cap.position = Vector2(0, 167)
+	w.add_child(cap)
+	var rim := Panel.new()   # 枠線は絵の上に重ねる（中の絵で隠れないように）
+	rim.size = w.size
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rs := _sbox(Color(0, 0, 0, 0), ACCENT)
+	rs.set_border_width_all(5)
+	rs.set_corner_radius_all(28)
+	rim.add_theme_stylebox_override("panel", rs)
+	w.add_child(rim)
+	w.pivot_offset = w.size / 2
+	w.scale = Vector2(0.8, 0.8)
+	create_tween().tween_property(w, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # 話す人の名前 → 立ち絵（art/ch/）
@@ -303,6 +364,36 @@ func _apply_bg() -> void:
 	if cur_bg != "" and not ch_cache.has(path):
 		ch_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	bgr.texture = ch_cache.get(path) if cur_bg != "" else null
+	if cur_bg == "momiji_shop_party":
+		bgr.texture = party_texture()
+
+
+# お茶会の日のお店: 飾りなしの絵に、応援オリパで当たった飾りだけを重ねる（tools/make_party_layers.py で作った絵）
+const PARTY_LAYERS := ["noren", "kakejiku", "ichirin", "chochin", "wagasa", "furin"]   # 重ねる順（奥から）
+var party_tex: Texture2D
+var party_key := "-"
+
+
+func party_texture() -> Texture2D:
+	var have: Array = []
+	for img in PARTY_LAYERS:
+		for d in DECOR:
+			if d.img == img and decor.has(d.name):
+				have.append(img)
+	var key := ",".join(have)
+	if key == party_key and party_tex:
+		return party_tex
+	var base: Image = (load("res://art/bg/momiji_shop_party_bare.jpg") as Texture2D).get_image()
+	base.decompress()
+	base.convert(Image.FORMAT_RGBA8)
+	for img in have:
+		var layer: Image = (load("res://art/bg/party_%s.png" % img) as Texture2D).get_image()
+		layer.decompress()
+		layer.convert(Image.FORMAT_RGBA8)
+		base.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), Vector2i.ZERO)
+	party_tex = ImageTexture.create_from_image(base)
+	party_key = key
+	return party_tex
 
 
 func ch_texture(who: String) -> Texture2D:
