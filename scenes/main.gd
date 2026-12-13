@@ -468,7 +468,8 @@ func _title() -> void:
 	Snd.bgm("day")
 	mode = "game"
 	var v := _vbox(260, 24)
-	v.add_child(_label("和のお茶会（仮）", 60, BROWN))
+	v.add_child(_label("くま紳士の
+和菓子修行", 64, BROWN))
 	v.add_child(_label("もみじさんのお店で、7日間の修行", 30, Color("8a6a5a")))
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 220)
