@@ -191,7 +191,7 @@ func result() -> Dictionary:
 		"time_left": snappedf(t_left, 0.1)}
 	if level == "exam":
 		r["pass"] = placed.size() == 3 and points() >= P.pass
-	r["lines"] = ["できたお団子 %d / 3 こ" % placed.size(), "まっすぐ度 %d / 9 点" % points()]
+	r["lines"] = [Tr.f("できたお団子 %d / 3 こ", placed.size()), Tr.f("まっすぐ度 %d / 9 点", points())]
 	return r
 
 
@@ -268,19 +268,19 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(40, 40, W - 80, 22), Color(1, 1, 1, 0.7))
 	draw_rect(Rect2(40, 40, (W - 80) * frac, 22), Color("7fb35a") if frac > 0.25 else Color("e0985a"))
 	draw_rect(Rect2(40, 40, W - 80, 22), INK, false, 2)
-	_text("%s　お団子 %d / 3" % [P.name, placed.size()], Vector2(40, 110), 34, INK)
+	_text(Tr.f("%s　お団子 %d / 3", [P.name, placed.size()]), Vector2(40, 110), 34, INK)
 	if level == "exam":
-		_text("合格: 3こ作って %d 点以上" % P.pass, Vector2(40, 160), 26, Color("6a5040"))
+		_text(Tr.f("合格: 3こ作って %d 点以上", P.pass), Vector2(40, 160), 26, Color("6a5040"))
 	match state:
 		"count":
 			_text("生地をくるくるなぞって丸めてね", Vector2(90, 250), 36, INK)
 			_text("丸めたら、串のまん中でタップ", Vector2(130, 300), 30, Color("6a5040"))
 			_text(str(int(ceil(count))), Vector2(W / 2 - 20, 900), 110, Color("a0522d"))
 		"roll":
-			_text("%sの生地を、くるくる丸めて" % COLOR_NAMES[idx], Vector2(160, 250), 32, INK)
+			_text(Tr.f("%sの生地を、くるくる丸めて", COLOR_NAMES[idx]), Vector2(160, 250), 32, INK)
 		"stick":
 			_text("串のまん中に来たらタップ！", Vector2(170, 250), 32, INK)
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

@@ -1,0 +1,375 @@
+# 台本（story.txt）の英語版。tools/en_merge.py が tools/en_story.txt から作る（ここは直接直さない）。
+# ららすけ＝ていねいな英国紳士ふう（前作とそろえる）。
+
+ja: マスター
+en: Master
+ja: ららすけ
+en: Lalasuke
+ja: もみじ
+en: Momiji
+ja: 妹ぐま
+en: Little Sis
+ja: コマ
+en: Koma
+ja: うさぎ
+en: Bunny
+ja: うさぎ（メッセージ）
+en: Bunny (message)
+ja: カメのおじいさん
+en: Old Turtle
+ja: たぬき
+en: Tanuki
+ja: ポン吉
+en: Ponkichi
+ja: きつね
+en: Fox
+ja: ふくろう
+en: Owl
+ja: お休みの朝。くま紳士ららすけは、いつもの喫茶店で紅茶を楽しんでいた。
+en: A morning off. Lalasuke, the bear gentleman, was enjoying his tea at his favorite cafe.
+ja: ららすけさん、いらっしゃい。今日はね、紹介したい人がいるんだ
+en: Welcome, Lalasuke. Today there's someone I'd like you to meet.
+ja: ほう、どなたですかな
+en: Oh? And who might that be?
+ja: はじめまして。坂の上で和菓子屋さんをしている、もみじです
+en: Nice to meet you. I'm Momiji. I run the wagashi shop at the top of the hill.
+ja: これはごていねいに。ららすけと申します。……見事なお着物ですな
+en: How very kind. My name is Lalasuke. ...What a splendid kimono.
+ja: ふふ、ありがとうございます。お茶を点てるときの服なんですよ
+en: Hehe, thank you. It's what I wear when I make tea.
+ja: じつは、うちのお店を少し新しくするんです。いままでは和菓子を売るだけでしたけど、これからは、お店でお茶も飲んでいける茶屋にしようと思って
+en: Actually, I'm giving my shop a little makeover. Until now I only sold wagashi, but I'm turning it into a teahouse where people can sit and enjoy tea too.
+ja: そのために、お店の裏でお茶畑も育ててきたんです。今年やっと、はじめて摘めるくらいになって
+en: That's why I've been growing a tea field behind the shop. This year it's finally ready for its first picking.
+ja: それで、リニューアル記念にお茶会をひらきたいって、相談に来てくれたんだよ
+en: So she came to ask me about holding a tea party to celebrate the reopening.
+ja: 7日後なんです。……でも、お茶も和菓子も、わたしひとりで用意するのは、ちょっと大変で
+en: It's in seven days. ...But making all the tea and sweets by myself is a bit much.
+ja: だからね、前にうちの喫茶店のお茶会を、ららすけさんが手伝ってくれた話をしたんだ。おかげで大成功だったって
+en: So I told her how you helped with our cafe's tea party. It was a huge success thanks to you.
+ja: 招待状は、わたしが出しておくよ。顔の広さには自信があるからね
+en: I'll send out the invitations. I know just about everyone in town, after all.
+ja: そのお話を聞いて……ぜひ、ららすけさんにお願いしたいと思ったんです
+en: When I heard that story... I knew I wanted to ask you, Lalasuke.
+ja: 紳士たるもの、よろこんで
+en: A gentleman would be delighted.
+ja: わたくしに、和菓子が作れるでしょうか
+en: Could someone like me truly make wagashi?
+ja: だいじょうぶ。お茶も和菓子も、いちから教えますよ
+en: Don't worry. I'll teach you tea and wagashi from the very beginning.
+ja: わたしも最初は、お団子ひとつ、まるくできなかったんですから
+en: When I started, I couldn't even roll a single dango round.
+ja: ……では、よろしくご指導のほどを
+en: ...Then I humbly place myself in your hands.
+ja: ありがとうございます！　それじゃあ、7日間の修行、はじめましょう
+en: Thank you so much! Then let's begin your seven days of training.
+ja: お茶摘み、お団子、練り切り、おせんべい、それから、お茶をいれること
+en: Tea picking, dango, nerikiri, rice crackers, and brewing tea.
+ja: まずは『ふつう』以上で、いい出来を目指してくださいね。そうしたら、わたしの試験に挑戦できます。合格したら、免許皆伝ですよ
+en: First, aim for a great result on Normal or higher. Then you can take my exam. Pass it, and you'll earn full mastery.
+ja: がんばった分だけ、お茶会がにぎやかになるね。わたしも楽しみにしてるよ
+en: The harder you work, the livelier the tea party will be. I'm looking forward to it too.
+ja: 明日の朝……いいえ、さっそく今日から。まずはお茶摘みに行きましょう。お茶会で使う、お茶っ葉を摘むんです
+en: Tomorrow morning... no, let's start today. First, we'll go tea picking. We'll pick the leaves for the tea party.
+ja: ここが、リニューアルのために育ててきたお茶畑です。今年が、はじめての摘みとりなんですよ
+en: This is the tea field I've grown for the reopening. This year is its very first harvest.
+ja: 新芽だけを、やさしく摘んでくださいね
+en: Please pick only the new buds, gently.
+ja: 先っぽの芯と、やわらかい葉っぱが2枚。『一芯二葉』っていうんですよ。濃い緑の古い葉は、摘まないように
+en: The tip bud and two soft leaves. We call it "one bud, two leaves." Don't pick the old, dark green leaves.
+ja: お団子は、生地をくるくる、まんまるに。それから、串のまん中にまっすぐ刺します
+en: For dango, roll the dough round and round until it's perfectly round. Then skewer it straight through the middle.
+ja: 緑、白、ピンク。三色そろうと、春みたいでしょう？
+en: Green, white, and pink. Together the three colors look like spring, don't they?
+ja: 練り切りは、季節のお花をかたどる和菓子です。見本をよーく見てくださいね
+en: Nerikiri are wagashi shaped like seasonal flowers. Look closely at the sample.
+ja: 色、花びらの切れ目、まん中の花芯。この3つがそろうと、ぐっと本物らしくなるんですよ
+en: The color, the cuts between the petals, and the stamen in the center. Get all three right and it looks just like the real thing.
+ja: おせんべいは、焼き加減がいのちです。きつね色になったら、くるっと
+en: Rice crackers are all about the grilling. When they turn golden brown, flip them over.
+ja: 焼けたら、はけでお醤油をぬりぬり。……ポン吉さんの大好物なんですよ
+en: Once they're grilled, brush on some soy sauce. ...They're Ponkichi's favorite.
+ja: お茶をいれるのは、いちばん奥が深いんです
+en: Brewing tea is the deepest art of all.
+ja: お茶によって、ちょうどいいお湯の温度がちがいます。ほうじ茶は熱く、玉露はぬるめに。湯のみに移して、冷ましてくださいね
+en: Each tea likes a different water temperature. Roasted tea likes it hot, gyokuro likes it lukewarm. Pour the water into a teacup to cool it down.
+ja: 最後は、3つの湯のみに少しずつ。濃さも量も、そろえるのがおもてなしですよ
+en: Finally, pour into three cups a little at a time. Matching the strength and amount is true hospitality.
+ja: すごい、いい出来ですね！　これなら、試験に挑戦できますよ
+en: Wonderful work! With this, you can take the exam.
+ja: おしい……！　でも、あとちょっとです。またいつでも挑戦してくださいね
+en: So close...! Just a little more. Come challenge it again anytime.
+ja: 合格です！　これで、お茶会のお茶っ葉は、ららすけさんが摘んだものになりますね
+en: You passed! Now the tea party's tea will be leaves you picked yourself.
+ja: 合格です！　串のまん中に、まっすぐ。……わたしの最初のお団子より、ずっときれいです
+en: You passed! Straight through the middle of the skewer. ...Much prettier than my first dango.
+ja: 合格です！　見本とならべても、どっちがどっちか、わからないくらい
+en: You passed! Side by side with the sample, I can hardly tell which is which.
+ja: 合格です！　この焼き色……ポン吉さん、きっと喜びますよ
+en: You passed! This golden color... Ponkichi will be so happy.
+ja: 合格です。……お茶をいれる人の心が、ちゃんとお茶にうつっていますね
+en: You passed. ...The heart of the one who brews has truly reached the tea.
+ja: もみじさんにそう言っていただけると、光栄でございます
+en: Hearing that from you, Momiji, is a great honor.
+ja: おはようございます。きのうのお茶っ葉、いまお店で蒸して、もんでいるところです。いい香りですよ
+en: Good morning. I'm steaming and rolling yesterday's tea leaves at the shop right now. They smell lovely.
+ja: お茶会の招待状、マスターがもう配ってくれたそうです。みなさん、楽しみにしてくださってるって
+en: The Master has already handed out the invitations. Everyone says they can't wait.
+ja: 折り返しですね。……ららすけさん、手つきがどんどんよくなっていますよ
+en: We're halfway there. ...Lalasuke, your hands are getting better and better.
+ja: お店のお掃除、はじめました。お茶会の日は、いちばんきれいなお店で迎えたいので
+en: I've started cleaning the shop. I want it to be at its very best on the day of the tea party.
+ja: いよいよ、あと2日。……わたし、ちょっとどきどきしてきました
+en: Only two days left. ...I'm starting to get a little nervous.
+ja: 今日で修行はおしまいです。明日は、いよいよお茶会。……さあ、最後の一日、がんばりましょう
+en: Today is the last day of training. Tomorrow is the tea party. ...Now, let's give this final day our all.
+ja: 喫茶店のほうから、にぎやかな声が聞こえる……
+en: Lively voices drift over from the cafe...
+ja: （だれか来ているのかな？）
+en: (Is someone visiting?)
+ja: 窓の外を、見覚えのあるワインレッドのジャケットが通りすぎた。
+en: A familiar wine-red jacket passed by outside the window.
+ja: （喫茶店のほうへ行ったみたい）
+en: (Looks like she headed toward the cafe.)
+ja: ……あ、お兄ちゃん。ここのパンケーキ、気になってたんだよね
+en: ...Oh, Big Bro. I've been curious about the pancakes here.
+ja: おや、奇遇ですな。わたくしは今、お茶会の修行中でございまして
+en: My, what a coincidence. I happen to be in training for a tea party.
+ja: もみじさんのお店のお茶会でね、ららすけさんが和菓子を作るんだよ
+en: Lalasuke is making the wagashi for Momiji's tea party.
+ja: お兄ちゃんが？　和菓子？
+en: Big Bro? Wagashi?
+ja: ……あんこ、ある？
+en: ...Will there be red bean paste?
+ja: ええ、きっと
+en: Yes, I'm quite sure.
+ja: じゃあ行く。お兄ちゃんの修行の成果、見せてもらおうかな
+en: Then I'll come. Let's see what your training has taught you, Big Bro.
+ja: 妹ぐまを、お茶会に誘った！
+en: You invited Little Sis to the tea party!
+ja: やあ、ららすけさん。修行はどうだい？　もみじさん、ららすけさんのことをほめてたよ
+en: Hello, Lalasuke. How's the training going? Momiji was singing your praises.
+ja: お茶会の招待状、みんなに届けておいたよ。たぬきくんなんて、もう指折り数えてるってさ
+en: I've delivered the invitations to everyone. Tanuki is already counting down the days.
+ja: ひと休みも大事だよ。はい、焼きたてのパンケーキ。コマさんの卵でね
+en: Taking a break matters too. Here, fresh pancakes. Made with Koma's eggs.
+ja: ……ふむ。あいかわらず、良い味ですな
+en: ...Hm. Delicious as ever.
+ja: もっといい卵があれば、卵せんべいにできるんですけど……
+en: If only I had better eggs, I could make egg rice crackers...
+ja: はちみつがあれば、はちみつだれのお団子も作れるのに……
+en: If only I had honey, I could make dango with honey glaze...
+ja: おや、ららすけじゃないか。どうしたんだい、そんなにかしこまって
+en: Well, if it isn't Lalasuke. What's with the stiff look?
+ja: コマさん、ごぶさたしております。じつは、お茶会の和菓子の修行をしておりまして
+en: Koma, it's been too long. The truth is, I'm training to make wagashi for a tea party.
+ja: 和菓子？　あんたが？　……ふうん。それで、うちに何の用だい
+en: Wagashi? You? ...Hmph. So what brings you here?
+ja: よい卵と、はちみつを分けていただけないかと
+en: I was hoping you might share some good eggs and honey.
+ja: ふん、そういうことかい。……ちょうどいいや。今日は卵がたくさんとれてね、仕分けが追いつかないんだ
+en: Hmph, so that's it. ...Good timing. We got a lot of eggs today, and I can't keep up with the sorting.
+ja: さあさあ、手伝っておくれ。大きいのと小さいのに分けて、ひびが入ったのは まん中の箱。最後に帳簿もつけるんだよ
+en: Come on, lend a hand. Sort the big ones from the small ones, and cracked ones go in the middle box. Then fill in the ledger at the end.
+ja: また来たのかい。……ふん、こりない子だね。いいよ、もう一回お願いしようか
+en: Back again? ...Hmph, you don't give up. Fine, let's have another go.
+ja: ……ほう、帳簿もぴったりだ。あんた、あいかわらず手ぎわがいいね
+en: ...Well now, the ledger's spot on. You're as handy as ever.
+ja: 約束だよ。とれたての卵と、花畑のはちみつ。持っていきな
+en: A promise is a promise. Fresh eggs and honey from the flower bed. Take them.
+ja: とれたての卵とはちみつをもらった！　お団子とおせんべいが、もっとおいしくなりそう。
+en: You got fresh eggs and honey! Your dango and rice crackers will taste even better.
+ja: ……お茶会ねえ。ポン吉も来るんだろう？　あいつの顔でも見に、あたしも寄らせてもらうかね
+en: ...A tea party, huh. Ponkichi's coming, isn't he? Maybe I'll drop by just to see his face.
+ja: ありがとよ、助かったよ。……ん？　帳簿の数が、ちょいと合わないねえ
+en: Thanks, that helped. ...Hm? The ledger numbers don't quite add up.
+ja: まあいいさ。気が向いたら、また手伝いにおいで
+en: Oh well. Come help again whenever you feel like it.
+ja: おや、また来たのかい。卵とはちみつ、ちゃんと使っておくれよ
+en: Oh, back again? Make good use of those eggs and that honey.
+ja: ……お茶会、たのしみにしてるからね。帽子、汚すんじゃないよ
+en: ...I'm looking forward to the tea party. Don't get that hat dirty.
+ja: いらっしゃいませ、ららすけさん！　……あれ、今日はなんだか、お茶のいい香りがしますね
+en: Welcome, Lalasuke! ...Oh, you smell like lovely tea today.
+ja: おや、わかりますかな。じつは、もみじさんのお店でお茶会の修行をしておりまして
+en: Ah, you can tell? I'm in training for a tea party at Momiji's shop.
+ja: お茶会の修行！？　すてきです！
+en: Tea party training!? How wonderful!
+ja: それなら……お家でもかんたんに作れる和菓子、教えちゃいます。電子レンジで作る、わらび餅です！
+en: In that case... I'll teach you a wagashi you can easily make at home. Warabi mochi in the microwave!
+ja: わらび餅粉と砂糖と水を、よく混ぜて。レンジで1分。取り出して混ぜて、もう一度。透明になったら水で冷やして、ちぎってきなこ！
+en: Mix warabi starch, sugar and water well. Microwave for one minute. Take it out, stir, and heat again. When it turns clear, cool it in water, tear it into pieces, and dust with kinako!
+ja: ふむふむ……。覚えましたぞ
+en: I see, I see... I shall remember that.
+ja: ほかにも、なにか応援できること、考えてみますね！
+en: I'll think of other ways I can cheer you on, too!
+ja: おはようございます！　昨日はありがとうございました。わらび餅、うまくできました？
+en: Good morning! Thanks for yesterday. Did your warabi mochi turn out well?
+ja: あれから考えて……お茶会を応援したくて、特別なオリパを作っちゃいました！　当たるのは、お茶会の飾りです
+en: I've been thinking... I wanted to cheer on your tea party, so I made a special pack! The prizes are tea party decorations.
+ja: いつものログインオリパみたいに、1日1回、ここから引いてくださいね
+en: Just like our usual login pack, please pull one a day from here.
+ja: いらっしゃいませ！　修行、順調ですか？
+en: Welcome! How's the training going?
+ja: お店まで来てくれたので……特別ですよ。応援オリパ、もう1回どうぞ！
+en: Since you came all the way to the shop... it's a special treat. Have one more cheer pack!
+ja: おはようございます！　応援オリパ、全部そろいましたね
+en: Good morning! You've collected every cheer pack prize!
+ja: お茶会、きっとすてきになりますよ。わたしも楽しみにしてますね！
+en: The tea party is going to be lovely. I'm looking forward to it too!
+ja: いらっしゃいませ！　応援オリパ、コンプリートおめでとうございます！
+en: Welcome! Congratulations on completing the cheer pack!
+ja: 飾りつけ、どうなるのかなあ……。お茶会、わたしも楽しみにしてますね
+en: I wonder how the decorations will look... I'm looking forward to the tea party too.
+ja: いらっしゃいませ！　応援できること、いま考え中なんです。楽しみにしててくださいね
+en: Welcome! I'm still thinking of ways to cheer you on. Look forward to it!
+ja: おや……いいお茶の香りがすると思うたら、おまえさんじゃったか
+en: Oh my... I smelled fine tea and wondered who it was. It was you, young fellow.
+ja: 香りにつられて歩いておったら、すっかり道に迷ってしまってのう
+en: I followed the scent as I walked, and got myself quite lost.
+ja: このあたりに、坂の上の和菓子屋さんがあると聞いたんじゃが……
+en: I heard there's a wagashi shop at the top of the hill around here...
+ja: それなら、わたくしがご案内いたしましょう。ちょうど、そちらへ戻るところでございます
+en: Then allow me to show you the way. I happen to be heading there now.
+ja: おかえりなさい、ららすけさん。……えっ
+en: Welcome back, Lalasuke. ...Huh?
+ja: し、師匠！？
+en: M-Master!?
+ja: ふぉっふぉ。もみじか。りっぱなお店になったのう。……ほう、お茶も飲めるようにしたのかい
+en: Ho ho. Momiji. What a fine shop you've made. ...Oh, and now one can drink tea here too?
+ja: わたしの、昔のお師匠さんなんです。お茶も和菓子も、ぜんぶ師匠に教わったんですよ
+en: He's my old master. He taught me everything about tea and wagashi.
+ja: 十年前にお茶の旅に出たきり、ずっと会えなくて……。わたし、そのあとひとりでお店をはじめたんですよ。もう、どこに行ってたんですか！
+en: He left on a tea journey ten years ago and I never saw him again... After that I opened this shop on my own. Where have you been all this time!?
+ja: いやあ、いいお茶の香りがするほうへ、するほうへと歩いておったら、十年たっておった
+en: Well, I kept walking toward wherever the tea smelled nicest, and ten years went by.
+ja: （……なんと、のんびりした方だ）
+en: (...My, what a leisurely gentleman.)
+ja: 案内してくれたお礼じゃ。わしの、ひみつの大福を教えてしんぜよう
+en: As thanks for guiding me, I shall teach you my secret daifuku.
+ja: おもちの端を、まん中のあんこへ。やさしく、まあるく包むんじゃ
+en: Fold the edges of the mochi over the red bean paste in the middle. Wrap it gently and nice and round.
+ja: うむ。はじめてにしては、上出来じゃ
+en: Mm. Not bad at all for a first try.
+ja: ほう……見事な手つきじゃ。もみじの若いころより、上手かもしれんのう
+en: Oho... What skillful hands. Perhaps better than Momiji's when she was young.
+ja: 師匠……！　もう
+en: Master...! Honestly.
+ja: ふぉっふぉ。お茶会があるそうじゃな。わしも、寄らせてもらおうかの
+en: Ho ho. I hear there's to be a tea party. Perhaps I'll drop by as well.
+ja: ひみつの大福を教わった！　（お茶会に出せる。カメのおじいさんも来てくれる）
+en: You learned the secret daifuku! (You can serve it at the tea party. Old Turtle will come too.)
+ja: 7日間の修行を終えた、次の日。坂の上の和菓子屋さんは、今日から新しい「茶屋」。お店の中では、お湯のわく音がしていた。
+en: The day after seven days of training. From today, the wagashi shop at the top of the hill is a brand-new teahouse. Inside, water was coming to a boil.
+ja: ららすけさん、いよいよですね。……7日間、ほんとうにありがとうございました
+en: Lalasuke, the day is finally here. ...Thank you so much for these seven days.
+ja: お店には、うさぎさんの応援オリパで当たった飾りが、ならんでいる。
+en: The decorations from Bunny's cheer pack are on display around the shop.
+ja: 床の間には、見事な掛け軸がかかっている。
+en: A magnificent hanging scroll adorns the alcove.
+ja: この掛け軸……お店が、ぐっと引きしまりますね
+en: This scroll... it really brings the whole shop together.
+ja: やあ、来たよ。今日はこぢんまりと、だね
+en: Hello, we're here. A cozy little gathering today, I see.
+ja: やあ、来たよ。けっこう集まったね
+en: Hello, we're here. Quite a crowd, isn't it?
+ja: やあ、来たよ。……すごいね、お店がいっぱいだ
+en: Hello, we're here. ...Wow, the shop is packed.
+ja: こんにちは！　お茶会、楽しみにしてました
+en: Hello! I've been looking forward to the tea party.
+ja: くまさーん！　和菓子、どこどこ？
+en: Mister Bear! Where's the wagashi?
+ja: ららすけさん、今日はおまねきありがとう。孫が朝からそわそわしていてね
+en: Thank you for inviting us, Lalasuke. My grandson's been restless since morning.
+ja: 小さなお茶会。でも、あたたかい時間がはじまった。
+en: A small tea party. But a warm time has begun.
+ja: ……和菓子が何種類も。今日は、手札が充実していますね
+en: ...So many kinds of wagashi. Quite a strong hand today.
+ja: にぎやかなお茶会がはじまった！
+en: A lively tea party has begun!
+ja: ……五種類すべて、免許皆伝。これは、完璧なデッキです
+en: ...Full mastery in all five. This is a perfect deck.
+ja: やあ、ららすけくん。今日のことは、手紙に書いて残しておきたいね
+en: Hello, Lalasuke. I'd like to write about today in a letter to remember it by.
+ja: お店いっぱいのお客さん。お茶会は、大にぎわい！
+en: The shop is full of guests. The tea party is a roaring success!
+ja: 今日のお菓子は、わたしが用意しておきました。ららすけさんのいれたお茶と、いっしょにどうぞ
+en: I prepared today's sweets myself. Please enjoy them with the tea Lalasuke brewed.
+ja: 今日のメインは、ららすけさんの三色団子です
+en: Today's main sweet is Lalasuke's three-color dango.
+ja: 今日のメインは、ららすけさんの、はちみつだれのお団子です
+en: Today's main sweet is Lalasuke's dango with honey glaze.
+ja: お団子だ！　ぼく、お団子だいすき！　……まんまるだー！
+en: Dango! I love dango! ...They're so round!
+ja: 今日のメインは、ららすけさんの練り切りです
+en: Today's main sweet is Lalasuke's nerikiri.
+ja: わあ、お花みたい……！　食べるのがもったいないです
+en: Wow, they look like flowers...! They're almost too pretty to eat.
+ja: 今日のメインは、ららすけさんの焼いたおせんべいです
+en: Today's main sweet is Lalasuke's grilled rice crackers.
+ja: 今日のメインは、ららすけさんの、卵せんべいです
+en: Today's main sweet is Lalasuke's egg rice crackers.
+ja: おお、おせんべい。……うん、この焼き色。いい音がするねえ
+en: Oh, rice crackers. ...Yes, what a color. Such a nice crunch.
+ja: お茶は、ららすけさんがいれてくれました
+en: Lalasuke brewed the tea for us.
+ja: ……うん、ほっとする味だね
+en: ...Mm, it's a soothing taste.
+ja: このお茶……とてもいい香りだね。温度も、ちょうどいい
+en: This tea... what a lovely aroma. The temperature is just right, too.
+ja: お茶とお菓子の組み合わせ。……これは、強いコンボですね
+en: Tea paired with sweets. ...That's a strong combo.
+ja: それから、おまけに、ららすけさんがお家で作ったわらび餅も
+en: And as a bonus, warabi mochi that Lalasuke made at home.
+ja: わあ、わらび餅！　ちゃんと作ってくれたんですね、うれしいです！
+en: Wow, warabi mochi! You really made it! I'm so happy!
+ja: ……ふん。あたしの卵とはちみつなんだから、うまいに決まってるさ
+en: ...Hmph. It's my eggs and honey, so of course it's tasty.
+ja: コマ！　来てたのか
+en: Koma! You came!
+ja: あんたの顔でも見に来ただけだよ。……ららすけ、いい腕になったじゃないか
+en: I just came to see your face, that's all. ...Lalasuke, your skills have come a long way.
+ja: そして今日は特別に……師匠に教わった、ひみつの大福です
+en: And today, something special... the secret daifuku my master taught us.
+ja: ふぉっふぉ。よい香りのお茶に、よい大福じゃ。もみじ、よいお茶会じゃのう
+en: Ho ho. Fragrant tea and a fine daifuku. Momiji, this is a wonderful tea party.
+ja: ……はい。師匠に見てもらえて、うれしいです
+en: ...Yes. I'm so glad you could see it, Master.
+ja: そういえば、ららすけさんの妹さん、来られなくて残念がってたよ。……今度、お団子でも持っていってあげなよ
+en: By the way, your little sister was sorry she couldn't come. ...Why not bring her some dango next time?
+ja: ……そういたしましょう
+en: ...I shall do just that.
+ja: ……お兄ちゃんが作ったの？
+en: ...You made these, Big Bro?
+ja: いかにも。修行の成果でございます
+en: Indeed. The fruits of my training.
+ja: ……ふーん。うん、おいしい
+en: ...Hmm. Yeah, it's good.
+ja: ……大福。あんこ、たっぷり。お兄ちゃん、これ、また作って
+en: ...Daifuku. Lots of red bean paste. Big Bro, make these again.
+ja: （……これは、責任重大ですな）
+en: (...This is a grave responsibility.)
+ja: 小さなお茶会でしたけど……わたし、今日のことはずっと忘れません
+en: It was a small tea party... but I'll never forget today.
+ja: ららすけさん。またいつでも、お茶を飲みに来てくださいね
+en: Lalasuke, please come by for tea anytime.
+ja: ええ。……良い7日間でございました
+en: I shall. ...These were seven fine days.
+ja: こんなににぎやかなお茶会、お店をひらいてから、はじめてです
+en: This is the liveliest tea party since I opened the shop.
+ja: ららすけさん。また、いっしょにお茶会、ひらきましょうね
+en: Lalasuke, let's hold another tea party together sometime.
+ja: よろこんで。……良い7日間でございました
+en: With pleasure. ...These were seven fine days.
+ja: お店がお客さんでいっぱいで……。ひとりでお店をはじめたころのわたしに、見せてあげたいです
+en: The shop is full of guests... I wish I could show this to myself back when I first opened the shop alone.
+ja: ららすけさん。……もしよかったら、これからも、ときどきお店を手伝ってくれませんか？
+en: Lalasuke... if you'd like, would you help out at the shop from time to time?
+ja: 紳士たるもの、よろこんで。……良い7日間でございました
+en: A gentleman would be delighted. ...These were seven fine days.
+ja: ふぉっふぉ。もみじ、よい弟子を見つけたのう
+en: Ho ho. Momiji, you've found yourself a fine apprentice.
+ja: 師匠……。ららすけさんは、弟子じゃなくて、お友だちですよ
+en: Master... Lalasuke isn't my apprentice. He's my friend.
+ja: ららすけさん。……これからも、ときどきお店を手伝ってくれませんか？
+en: Lalasuke... would you keep helping out at the shop from time to time?

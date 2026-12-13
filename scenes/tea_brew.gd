@@ -193,7 +193,7 @@ func result() -> Dictionary:
 	var r := {"level": level, "points": points(), "stars": stars(), "score": score.duplicate(), "moves": moves}
 	if level == "exam":
 		r["pass"] = points() >= P.pass
-	r["lines"] = ["%s" % P.tea, "温度 %d・蒸らし %d・そろい方 %d（%d / 9 点）" % [score.temp, score.steep, score.pour, points()]]
+	r["lines"] = ["%s" % P.tea, Tr.f("温度 %d・蒸らし %d・そろい方 %d（%d / 9 点）", [score.temp, score.steep, score.pour, points()])]
 	return r
 
 
@@ -353,16 +353,16 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(40, 40, W - 80, 22), Color(1, 1, 1, 0.7))
 	draw_rect(Rect2(40, 40, (W - 80) * frac, 22), Color("7fb35a") if frac > 0.25 else Color("e0985a"))
 	draw_rect(Rect2(40, 40, W - 80, 22), INK, false, 2)
-	_text("%s　%s" % [P.name, P.tea], Vector2(40, 110), 34, INK)
+	_text(Tr.f("%s　%s", [P.name, P.tea]), Vector2(40, 110), 34, INK)
 	if level == "exam":
-		_text("合格: %d 点以上" % P.pass, Vector2(40, 160), 26, Color("6a5040"))
+		_text(Tr.f("合格: %d 点以上", P.pass), Vector2(40, 160), 26, Color("6a5040"))
 	var msg := ""
 	match state:
 		"count":
-			msg = "%sは %d℃ くらいのお湯で\n湯のみに移すと、お湯が冷めるよ" % [P.tea, int(P.temp)]
+			msg = Tr.f("%sは %d℃ くらいのお湯で\n湯のみに移すと、お湯が冷めるよ", [P.tea, int(P.temp)])
 			_text(str(int(ceil(count))), Vector2(W / 2.0 - 20, 1180), 90, Color("a0522d"))
 		"cool":
-			msg = "1. %d℃ くらいになったら、きゅうすへ" % int(P.temp)
+			msg = Tr.f("1. %d℃ くらいになったら、きゅうすへ", int(P.temp))
 		"steep":
 			msg = "2. 茶葉が開いたら、タップ"
 		"pour":
@@ -374,4 +374,4 @@ func _draw_hud() -> void:
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

@@ -217,7 +217,7 @@ func result() -> Dictionary:
 	var r := {"level": level, "kind": kind, "points": points(), "stars": stars(), "score": score.duplicate()}
 	if level == "exam":
 		r["pass"] = points() >= P.pass
-	r["lines"] = ["%sの練り切り" % K.name, "色 %d・切れ目 %d・花芯 %d（%d / 9 点）" % [score.color, score.cut, score.center, points()]]
+	r["lines"] = [Tr.f("%sの練り切り", K.name), Tr.f("色 %d・切れ目 %d・花芯 %d（%d / 9 点）", [score.color, score.cut, score.center, points()])]
 	return r
 
 
@@ -308,9 +308,9 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(40, 40, W - 80, 22), Color(1, 1, 1, 0.7))
 	draw_rect(Rect2(40, 40, (W - 80) * frac, 22), Color("7fb35a") if frac > 0.25 else Color("e0985a"))
 	draw_rect(Rect2(40, 40, W - 80, 22), INK, false, 2)
-	_text("%s　%sの練り切り" % [P.name, K.name], Vector2(40, 110), 34, INK)
+	_text(Tr.f("%s　%sの練り切り", [P.name, K.name]), Vector2(40, 110), 34, INK)
 	if level == "exam":
-		_text("合格: %d 点以上" % P.pass, Vector2(40, 160), 26, Color("6a5040"))
+		_text(Tr.f("合格: %d 点以上", P.pass), Vector2(40, 160), 26, Color("6a5040"))
 	var msg := ""
 	match state:
 		"count":
@@ -321,7 +321,7 @@ func _draw_hud() -> void:
 		"color":
 			msg = "1. 見本と同じ色の生地をえらんでね"
 		"cut":
-			msg = "2. 外から中へなぞって切れ目を入れてね\n（%d / %d）" % [cuts.size(), K.petals]
+			msg = Tr.f("2. 外から中へなぞって切れ目を入れてね\n（%d / %d）", [cuts.size(), K.petals])
 		"center":
 			msg = "3. まん中をタップして花芯をのせてね"
 	var y := 1010.0 if state != "count" else 990.0
@@ -331,4 +331,4 @@ func _draw_hud() -> void:
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

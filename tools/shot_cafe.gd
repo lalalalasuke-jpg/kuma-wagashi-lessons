@@ -23,6 +23,7 @@ func _initialize() -> void:
 	m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
 	await process_frame
+	m.save = ConfigFile.new()   # 本物のセーブはさわらない（毎回はじめてのプレイ）
 	m.new_game()
 	m.imo_slots = [2, 11]
 	for i in 6:

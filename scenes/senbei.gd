@@ -242,7 +242,7 @@ func result() -> Dictionary:
 	var r := {"level": level, "percent": percent(), "grill": grill_pts(), "shoyu": int(round(coverage() * 100)), "stars": stars()}
 	if level == "exam":
 		r["pass"] = percent() >= P.pass
-	r["lines"] = ["焼き加減 %d / %d 点" % [grill_pts(), cakes.size() * 6], "お醤油 %d ％" % r.shoyu, "できばえ %d ％" % percent()]
+	r["lines"] = [Tr.f("焼き加減 %d / %d 点", [grill_pts(), cakes.size() * 6]), Tr.f("お醤油 %d ％", r.shoyu), Tr.f("できばえ %d ％", percent())]
 	return r
 
 
@@ -338,9 +338,9 @@ func _draw_cake(p: Vector2, col: Color, flipped: bool, sc := 1.0) -> void:
 
 func _draw_hud() -> void:
 	var done := cakes.filter(func(c): return c.side >= 2).size()
-	_text("%s　焼けた %d / %d 枚" % [P.name, done, cakes.size()], Vector2(40, 110), 34, INK)
+	_text(Tr.f("%s　焼けた %d / %d 枚", [P.name, done, cakes.size()]), Vector2(40, 110), 34, INK)
 	if level == "exam":
-		_text("合格: できばえ %d ％以上" % P.pass, Vector2(40, 160), 26, Color("6a5040"))
+		_text(Tr.f("合格: できばえ %d ％以上", P.pass), Vector2(40, 160), 26, Color("6a5040"))
 	match state:
 		"count":
 			_text("きつね色になったらタップしてひっくり返してね", Vector2(40, 250), 28, INK)
@@ -358,4 +358,4 @@ func _draw_hud() -> void:
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

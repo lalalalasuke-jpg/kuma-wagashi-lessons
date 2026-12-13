@@ -152,7 +152,7 @@ func result() -> Dictionary:
 	var r := {"level": level, "picked": picked, "miss": miss, "stars": stars()}
 	if level == "exam":
 		r["pass"] = picked >= P.pass and miss <= P.max_miss
-	r["lines"] = ["摘んだ新芽 %d こ" % picked, "ミス %d 回" % miss]
+	r["lines"] = [Tr.f("摘んだ新芽 %d こ", picked), Tr.f("ミス %d 回", miss)]
 	return r
 
 
@@ -290,11 +290,11 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(40, 40, W - 80, 22), Color(1, 1, 1, 0.7))
 	draw_rect(Rect2(40, 40, (W - 80) * frac, 22), Color("7fb35a") if frac > 0.25 else Color("e0985a"))
 	draw_rect(Rect2(40, 40, W - 80, 22), INK, false, 2)
-	_text("%s　摘んだ新芽 %d" % [P.name, picked], Vector2(40, 110), 34, INK)
+	_text(Tr.f("%s　摘んだ新芽 %d", [P.name, picked]), Vector2(40, 110), 34, INK)
 	if miss > 0:
-		_text("ミス %d" % miss, Vector2(W - 170, 110), 34, Color("b0503a"))
+		_text(Tr.f("ミス %d", miss), Vector2(W - 170, 110), 34, Color("b0503a"))
 	if level == "exam":
-		_text("合格: %d こ以上・ミス %d 回まで" % [P.pass, P.max_miss], Vector2(40, 160), 26, Color("6a5040"))
+		_text(Tr.f("合格: %d こ以上・ミス %d 回まで", [P.pass, P.max_miss]), Vector2(40, 160), 26, Color("6a5040"))
 	if state == "count":
 		_text("明るい黄緑の新芽だけ摘んでね", Vector2(80, 260), 36, INK)
 		_text("（濃い緑の古い葉はだめ）", Vector2(160, 310), 28, Color("6a5040"))
@@ -302,4 +302,4 @@ func _draw_hud() -> void:
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

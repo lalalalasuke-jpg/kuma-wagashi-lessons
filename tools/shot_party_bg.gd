@@ -9,6 +9,7 @@ func _initialize() -> void:
 	m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
 	await process_frame
+	m.save = ConfigFile.new()   # 本物のセーブはさわらない（毎回はじめてのプレイ）
 	m.new_game()
 	var sets := {"none": [], "two": ["のれん", "和傘"], "all": ["一輪挿し", "のれん", "風鈴", "ちょうちん", "和傘", "掛け軸"]}
 	for k in sets:

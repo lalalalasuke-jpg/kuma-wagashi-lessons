@@ -152,7 +152,7 @@ func result() -> Dictionary:
 	elif made.size() >= 2 and frac >= 0.5:
 		stars = 2
 	return {"level": "secret", "stars": stars, "done": made.size(),
-		"lines": ["できた大福 %d / %d こ" % [made.size(), COUNT], "きれいさ %d / %d 点" % [points(), full]]}
+		"lines": [Tr.f("できた大福 %d / %d こ", [made.size(), COUNT]), Tr.f("きれいさ %d / %d 点", [points(), full])]}
 
 
 func _finish() -> void:
@@ -242,7 +242,7 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(40, 40, W - 80, 22), Color(1, 1, 1, 0.7))
 	draw_rect(Rect2(40, 40, (W - 80) * frac, 22), Color("7fb35a") if frac > 0.25 else Color("e0985a"))
 	draw_rect(Rect2(40, 40, W - 80, 22), INK, false, 2)
-	_text("ひみつの大福　%d / %d こ" % [made.size(), COUNT], Vector2(40, 110), 34, INK)
+	_text(Tr.f("ひみつの大福　%d / %d こ", [made.size(), COUNT]), Vector2(40, 110), 34, INK)
 	match state:
 		"count":
 			_text("おもちの端を、まん中のあんこへ", Vector2(110, 210), 34, INK)
@@ -253,4 +253,4 @@ func _draw_hud() -> void:
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

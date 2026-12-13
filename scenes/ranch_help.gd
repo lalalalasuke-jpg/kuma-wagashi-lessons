@@ -227,8 +227,8 @@ func result() -> Dictionary:
 		stars = 3 if miss == 0 and sorted_n == EGG_COUNT else 2
 	var right := answers.count(true)
 	return {"level": "help", "stars": stars, "success": success(),
-		"lines": ["わけた卵 %d / %d こ（まちがい %d）" % [sorted_n, EGG_COUNT, miss],
-			"帳簿 %d / 2 問 正解" % right]}
+		"lines": [Tr.f("わけた卵 %d / %d こ（まちがい %d）", [sorted_n, EGG_COUNT, miss]),
+			Tr.f("帳簿 %d / 2 問 正解", right)]}
 
 
 func _finish() -> void:
@@ -320,7 +320,7 @@ func _draw_ledger() -> void:
 	_text("帳簿", Vector2(310, 310), 40, INK)
 	var which := "大きい" if q == 0 else "小さい"
 	if q < 2:
-		_text("コマさん「%s卵は、何こだった？」" % which, Vector2(80, 420), 32, INK)
+		_text(Tr.f("コマさん「%s卵は、何こだった？」", which), Vector2(80, 420), 32, INK)
 		_text("（かごを見て数えてね）", Vector2(200, 480), 26, Color("8a6a5a"))
 		for i in choices.size():
 			var cr := _choice_rect(i)
@@ -329,9 +329,9 @@ func _draw_ledger() -> void:
 			var s := str(choices[i])
 			_text(s, cr.position + Vector2(65 - 16 * s.length(), 75), 52, INK)
 	if answers.size() >= 1:
-		_text("大 … %s" % ("○" if answers[0] else "×"), Vector2(90, 560 if q < 2 else 420), 30, Color("6a5040"))
+		_text(Tr.f("大 … %s", ("○" if answers[0] else "×")), Vector2(90, 560 if q < 2 else 420), 30, Color("6a5040"))
 	if answers.size() >= 2:
-		_text("小 … %s" % ("○" if answers[1] else "×"), Vector2(90, 470), 30, Color("6a5040"))
+		_text(Tr.f("小 … %s", ("○" if answers[1] else "×")), Vector2(90, 470), 30, Color("6a5040"))
 
 
 func _draw_hud() -> void:
@@ -339,7 +339,7 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(40, 40, W - 80, 22), Color(1, 1, 1, 0.7))
 	draw_rect(Rect2(40, 40, (W - 80) * frac, 22), Color("7fb35a") if frac > 0.25 else Color("e0985a"))
 	draw_rect(Rect2(40, 40, W - 80, 22), INK, false, 2)
-	_text("お手伝い　卵 %d / %d" % [sorted_n, EGG_COUNT], Vector2(40, 110), 34, INK)
+	_text(Tr.f("お手伝い　卵 %d / %d", [sorted_n, EGG_COUNT]), Vector2(40, 110), 34, INK)
 	match state:
 		"count":
 			_text("卵を大きさでわけて、かごへ入れてね", Vector2(60, 180), 32, INK)
@@ -350,4 +350,4 @@ func _draw_hud() -> void:
 
 
 func _text(s: String, p: Vector2, size: int, col: Color) -> void:
-	draw_string(FONT, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(FONT, p, Tr.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

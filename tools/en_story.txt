@@ -1,0 +1,186 @@
+1	Master
+2	Lalasuke
+3	Momiji
+4	Little Sis
+5	Koma
+6	Bunny
+7	Bunny (message)
+8	Old Turtle
+9	Tanuki
+10	Ponkichi
+11	Fox
+12	Owl
+13	A morning off. Lalasuke, the bear gentleman, was enjoying his tea at his favorite cafe.
+14	Welcome, Lalasuke. Today there's someone I'd like you to meet.
+15	Oh? And who might that be?
+16	Nice to meet you. I'm Momiji. I run the wagashi shop at the top of the hill.
+17	How very kind. My name is Lalasuke. ...What a splendid kimono.
+18	Hehe, thank you. It's what I wear when I make tea.
+19	Actually, I'm giving my shop a little makeover. Until now I only sold wagashi, but I'm turning it into a teahouse where people can sit and enjoy tea too.
+20	That's why I've been growing a tea field behind the shop. This year it's finally ready for its first picking.
+21	So she came to ask me about holding a tea party to celebrate the reopening.
+22	It's in seven days. ...But making all the tea and sweets by myself is a bit much.
+23	So I told her how you helped with our cafe's tea party. It was a huge success thanks to you.
+24	I'll send out the invitations. I know just about everyone in town, after all.
+25	When I heard that story... I knew I wanted to ask you, Lalasuke.
+26	A gentleman would be delighted.
+27	Could someone like me truly make wagashi?
+28	Don't worry. I'll teach you tea and wagashi from the very beginning.
+29	When I started, I couldn't even roll a single dango round.
+30	...Then I humbly place myself in your hands.
+31	Thank you so much! Then let's begin your seven days of training.
+32	Tea picking, dango, nerikiri, rice crackers, and brewing tea.
+33	First, aim for a great result on Normal or higher. Then you can take my exam. Pass it, and you'll earn full mastery.
+34	The harder you work, the livelier the tea party will be. I'm looking forward to it too.
+35	Tomorrow morning... no, let's start today. First, we'll go tea picking. We'll pick the leaves for the tea party.
+36	This is the tea field I've grown for the reopening. This year is its very first harvest.
+37	Please pick only the new buds, gently.
+38	The tip bud and two soft leaves. We call it "one bud, two leaves." Don't pick the old, dark green leaves.
+39	For dango, roll the dough round and round until it's perfectly round. Then skewer it straight through the middle.
+40	Green, white, and pink. Together the three colors look like spring, don't they?
+41	Nerikiri are wagashi shaped like seasonal flowers. Look closely at the sample.
+42	The color, the cuts between the petals, and the stamen in the center. Get all three right and it looks just like the real thing.
+43	Rice crackers are all about the grilling. When they turn golden brown, flip them over.
+44	Once they're grilled, brush on some soy sauce. ...They're Ponkichi's favorite.
+45	Brewing tea is the deepest art of all.
+46	Each tea likes a different water temperature. Roasted tea likes it hot, gyokuro likes it lukewarm. Pour the water into a teacup to cool it down.
+47	Finally, pour into three cups a little at a time. Matching the strength and amount is true hospitality.
+48	Wonderful work! With this, you can take the exam.
+49	So close...! Just a little more. Come challenge it again anytime.
+50	You passed! Now the tea party's tea will be leaves you picked yourself.
+51	You passed! Straight through the middle of the skewer. ...Much prettier than my first dango.
+52	You passed! Side by side with the sample, I can hardly tell which is which.
+53	You passed! This golden color... Ponkichi will be so happy.
+54	You passed. ...The heart of the one who brews has truly reached the tea.
+55	Hearing that from you, Momiji, is a great honor.
+56	Good morning. I'm steaming and rolling yesterday's tea leaves at the shop right now. They smell lovely.
+57	The Master has already handed out the invitations. Everyone says they can't wait.
+58	We're halfway there. ...Lalasuke, your hands are getting better and better.
+59	I've started cleaning the shop. I want it to be at its very best on the day of the tea party.
+60	Only two days left. ...I'm starting to get a little nervous.
+61	Today is the last day of training. Tomorrow is the tea party. ...Now, let's give this final day our all.
+62	Lively voices drift over from the cafe...
+63	(Is someone visiting?)
+64	A familiar wine-red jacket passed by outside the window.
+65	(Looks like she headed toward the cafe.)
+66	...Oh, Big Bro. I've been curious about the pancakes here.
+67	My, what a coincidence. I happen to be in training for a tea party.
+68	Lalasuke is making the wagashi for Momiji's tea party.
+69	Big Bro? Wagashi?
+70	...Will there be red bean paste?
+71	Yes, I'm quite sure.
+72	Then I'll come. Let's see what your training has taught you, Big Bro.
+73	You invited Little Sis to the tea party!
+74	Hello, Lalasuke. How's the training going? Momiji was singing your praises.
+75	I've delivered the invitations to everyone. Tanuki is already counting down the days.
+76	Taking a break matters too. Here, fresh pancakes. Made with Koma's eggs.
+77	...Hm. Delicious as ever.
+78	If only I had better eggs, I could make egg rice crackers...
+79	If only I had honey, I could make dango with honey glaze...
+80	Well, if it isn't Lalasuke. What's with the stiff look?
+81	Koma, it's been too long. The truth is, I'm training to make wagashi for a tea party.
+82	Wagashi? You? ...Hmph. So what brings you here?
+83	I was hoping you might share some good eggs and honey.
+84	Hmph, so that's it. ...Good timing. We got a lot of eggs today, and I can't keep up with the sorting.
+85	Come on, lend a hand. Sort the big ones from the small ones, and cracked ones go in the middle box. Then fill in the ledger at the end.
+86	Back again? ...Hmph, you don't give up. Fine, let's have another go.
+87	...Well now, the ledger's spot on. You're as handy as ever.
+88	A promise is a promise. Fresh eggs and honey from the flower bed. Take them.
+89	You got fresh eggs and honey! Your dango and rice crackers will taste even better.
+90	...A tea party, huh. Ponkichi's coming, isn't he? Maybe I'll drop by just to see his face.
+91	Thanks, that helped. ...Hm? The ledger numbers don't quite add up.
+92	Oh well. Come help again whenever you feel like it.
+93	Oh, back again? Make good use of those eggs and that honey.
+94	...I'm looking forward to the tea party. Don't get that hat dirty.
+95	Welcome, Lalasuke! ...Oh, you smell like lovely tea today.
+96	Ah, you can tell? I'm in training for a tea party at Momiji's shop.
+97	Tea party training!? How wonderful!
+98	In that case... I'll teach you a wagashi you can easily make at home. Warabi mochi in the microwave!
+99	Mix warabi starch, sugar and water well. Microwave for one minute. Take it out, stir, and heat again. When it turns clear, cool it in water, tear it into pieces, and dust with kinako!
+100	I see, I see... I shall remember that.
+101	I'll think of other ways I can cheer you on, too!
+102	Good morning! Thanks for yesterday. Did your warabi mochi turn out well?
+103	I've been thinking... I wanted to cheer on your tea party, so I made a special pack! The prizes are tea party decorations.
+104	Just like our usual login pack, please pull one a day from here.
+105	Welcome! How's the training going?
+106	Since you came all the way to the shop... it's a special treat. Have one more cheer pack!
+107	Good morning! You've collected every cheer pack prize!
+108	The tea party is going to be lovely. I'm looking forward to it too!
+109	Welcome! Congratulations on completing the cheer pack!
+110	I wonder how the decorations will look... I'm looking forward to the tea party too.
+111	Welcome! I'm still thinking of ways to cheer you on. Look forward to it!
+112	Oh my... I smelled fine tea and wondered who it was. It was you, young fellow.
+113	I followed the scent as I walked, and got myself quite lost.
+114	I heard there's a wagashi shop at the top of the hill around here...
+115	Then allow me to show you the way. I happen to be heading there now.
+116	Welcome back, Lalasuke. ...Huh?
+117	M-Master!?
+118	Ho ho. Momiji. What a fine shop you've made. ...Oh, and now one can drink tea here too?
+119	He's my old master. He taught me everything about tea and wagashi.
+120	He left on a tea journey ten years ago and I never saw him again... After that I opened this shop on my own. Where have you been all this time!?
+121	Well, I kept walking toward wherever the tea smelled nicest, and ten years went by.
+122	(...My, what a leisurely gentleman.)
+123	As thanks for guiding me, I shall teach you my secret daifuku.
+124	Fold the edges of the mochi over the red bean paste in the middle. Wrap it gently and nice and round.
+125	Mm. Not bad at all for a first try.
+126	Oho... What skillful hands. Perhaps better than Momiji's when she was young.
+127	Master...! Honestly.
+128	Ho ho. I hear there's to be a tea party. Perhaps I'll drop by as well.
+129	You learned the secret daifuku! (You can serve it at the tea party. Old Turtle will come too.)
+130	The day after seven days of training. From today, the wagashi shop at the top of the hill is a brand-new teahouse. Inside, water was coming to a boil.
+131	Lalasuke, the day is finally here. ...Thank you so much for these seven days.
+132	The decorations from Bunny's cheer pack are on display around the shop.
+133	A magnificent hanging scroll adorns the alcove.
+134	This scroll... it really brings the whole shop together.
+135	Hello, we're here. A cozy little gathering today, I see.
+136	Hello, we're here. Quite a crowd, isn't it?
+137	Hello, we're here. ...Wow, the shop is packed.
+138	Hello! I've been looking forward to the tea party.
+139	Mister Bear! Where's the wagashi?
+140	Thank you for inviting us, Lalasuke. My grandson's been restless since morning.
+141	A small tea party. But a warm time has begun.
+142	...So many kinds of wagashi. Quite a strong hand today.
+143	A lively tea party has begun!
+144	...Full mastery in all five. This is a perfect deck.
+145	Hello, Lalasuke. I'd like to write about today in a letter to remember it by.
+146	The shop is full of guests. The tea party is a roaring success!
+147	I prepared today's sweets myself. Please enjoy them with the tea Lalasuke brewed.
+148	Today's main sweet is Lalasuke's three-color dango.
+149	Today's main sweet is Lalasuke's dango with honey glaze.
+150	Dango! I love dango! ...They're so round!
+151	Today's main sweet is Lalasuke's nerikiri.
+152	Wow, they look like flowers...! They're almost too pretty to eat.
+153	Today's main sweet is Lalasuke's grilled rice crackers.
+154	Today's main sweet is Lalasuke's egg rice crackers.
+155	Oh, rice crackers. ...Yes, what a color. Such a nice crunch.
+156	Lalasuke brewed the tea for us.
+157	...Mm, it's a soothing taste.
+158	This tea... what a lovely aroma. The temperature is just right, too.
+159	Tea paired with sweets. ...That's a strong combo.
+160	And as a bonus, warabi mochi that Lalasuke made at home.
+161	Wow, warabi mochi! You really made it! I'm so happy!
+162	...Hmph. It's my eggs and honey, so of course it's tasty.
+163	Koma! You came!
+164	I just came to see your face, that's all. ...Lalasuke, your skills have come a long way.
+165	And today, something special... the secret daifuku my master taught us.
+166	Ho ho. Fragrant tea and a fine daifuku. Momiji, this is a wonderful tea party.
+167	...Yes. I'm so glad you could see it, Master.
+168	By the way, your little sister was sorry she couldn't come. ...Why not bring her some dango next time?
+169	...I shall do just that.
+170	...You made these, Big Bro?
+171	Indeed. The fruits of my training.
+172	...Hmm. Yeah, it's good.
+173	...Daifuku. Lots of red bean paste. Big Bro, make these again.
+174	(...This is a grave responsibility.)
+175	It was a small tea party... but I'll never forget today.
+176	Lalasuke, please come by for tea anytime.
+177	I shall. ...These were seven fine days.
+178	This is the liveliest tea party since I opened the shop.
+179	Lalasuke, let's hold another tea party together sometime.
+180	With pleasure. ...These were seven fine days.
+181	The shop is full of guests... I wish I could show this to myself back when I first opened the shop alone.
+182	Lalasuke... if you'd like, would you help out at the shop from time to time?
+183	A gentleman would be delighted. ...These were seven fine days.
+184	Ho ho. Momiji, you've found yourself a fine apprentice.
+185	Master... Lalasuke isn't my apprentice. He's my friend.
+186	Lalasuke... would you keep helping out at the shop from time to time?

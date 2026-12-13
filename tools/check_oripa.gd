@@ -23,6 +23,7 @@ func _initialize() -> void:
 	root.add_child(m)
 	await process_frame
 	for trial in 5:
+		m.save = ConfigFile.new()   # 本物のセーブはさわらない（毎回はじめてのプレイ）
 		m.new_game()
 		m.imo_slots = []
 		m.day = 1

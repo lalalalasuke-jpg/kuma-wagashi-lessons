@@ -37,6 +37,7 @@ func _initialize() -> void:
 			whos[op.who] = int(whos.get(op.who, 0)) + 1
 	print("話す人: ", whos)
 	# はじまり → 選択肢
+	m.save = ConfigFile.new()   # 本物のセーブはさわらない（毎回はじめてのプレイ）
 	m.new_game()
 	await process_frame
 	while m.talk_i < m.talk_lines.size() - 1:

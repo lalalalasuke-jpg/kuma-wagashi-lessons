@@ -9,6 +9,7 @@ func _initialize() -> void:
 	m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
 	await process_frame
+	m.save = ConfigFile.new()   # 本物のセーブはさわらない（毎回はじめてのプレイ）
 	m.new_game()
 	for i in m.DECOR.size():
 		var only: Dictionary = m.DECOR[i]
