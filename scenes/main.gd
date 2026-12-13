@@ -424,7 +424,11 @@ func party_texture() -> Texture2D:
 func ch_texture(who: String) -> Texture2D:
 	if not CH_FILES.has(who):
 		return null
-	var path := "res://art/ch/%s.png" % CH_FILES[who]
+	var file: String = CH_FILES[who]
+	# お茶会の日のららすけは、和服（紺の着物＋白いたすき）
+	if who == "ららすけ" and cur_bg == "momiji_shop_party":
+		file = "kuma_wafuku"
+	var path := "res://art/ch/%s.png" % file
 	if not ch_cache.has(path):
 		ch_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	return ch_cache[path]
