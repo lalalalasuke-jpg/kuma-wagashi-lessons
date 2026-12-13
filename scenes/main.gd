@@ -280,6 +280,13 @@ func _show_line() -> void:
 	else:
 		pic.text = ""
 	# 地の文のときは、ひとつ前の立ち絵をそのまま出しておく
+	# お菓子などの一枚絵が出ているあいだは、立ち絵はかくす（絵のうしろからはみ出さないように）
+	var has_pic: bool = l.size() > 3 and l[3] != ""
+	if has_pic:
+		ch.visible = false
+		pic.text = ""
+	elif ch.texture:
+		ch.visible = true
 
 
 # メッセージの送り主を、左上の小さな丸い枠（ワイプ）に顔だけ出す。"" で消す
