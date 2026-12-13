@@ -1,7 +1,7 @@
 # 台本（story/story.txt）から、訳す文（話す人の名前・せりふ・地の文・選択肢）を順番に取り出す。
 #   uv run --native-tls -q python -I tools/en_skeleton.py <出力ファイル>
-# 出力: 「番号<TAB>日本語」の一覧。英訳は tools/en_story.txt に「番号<TAB>英語」で書き、
-# tools/en_merge.py で story/story_en.txt（ja: / en: の組）にまとめる。
+# 出力: 「番号<TAB>日本語」の一覧（英訳は story/story_en.txt に直接書く。
+# 足りない文は tools/en_merge.py が教えてくれる）。
 import io
 import re
 import sys

@@ -1,5 +1,5 @@
-# 台本（story.txt）の英語版。tools/en_merge.py が tools/en_story.txt から作る（ここは直接直さない）。
-# ららすけ＝ていねいな英国紳士ふう（前作とそろえる）。
+# 台本（story.txt）の英語版。ja: の行が台本の文とまったく同じなら、英語のときに en: の文が出る。
+# 台本を直したら tools/en_merge.py で足りない文を確かめる。ららすけ＝ていねいな英国紳士ふう（前作とそろえる）。
 
 ja: マスター
 en: Master
@@ -17,6 +17,8 @@ ja: うさぎ（メッセージ）
 en: Bunny (message)
 ja: カメのおじいさん
 en: Old Turtle
+ja: カメの大師匠
+en: Grand Master Turtle
 ja: たぬき
 en: Tanuki
 ja: ポン吉
@@ -245,6 +247,8 @@ ja: いやあ、いいお茶の香りがするほうへ、するほうへと歩�
 en: Well, I kept walking toward wherever the tea smelled nicest, and ten years went by.
 ja: （……なんと、のんびりした方だ）
 en: (...My, what a leisurely gentleman.)
+ja: （もみじさんのお師匠……。つまり、わたくしにとっては大師匠ですな）
+en: (Momiji's master... which makes him my grand master, I suppose.)
 ja: 案内してくれたお礼じゃ。わしの、ひみつの大福を教えてしんぜよう
 en: As thanks for guiding me, I shall teach you my secret daifuku.
 ja: おもちの端を、まん中のあんこへ。やさしく、まあるく包むんじゃ
@@ -257,8 +261,8 @@ ja: 師匠……！　もう
 en: Master...! Honestly.
 ja: ふぉっふぉ。お茶会があるそうじゃな。わしも、寄らせてもらおうかの
 en: Ho ho. I hear there's to be a tea party. Perhaps I'll drop by as well.
-ja: ひみつの大福を教わった！　（お茶会に出せる。カメのおじいさんも来てくれる）
-en: You learned the secret daifuku! (You can serve it at the tea party. Old Turtle will come too.)
+ja: ひみつの大福を教わった！　（お茶会に出せる。カメの大師匠も来てくれる）
+en: You learned the secret daifuku! (You can serve it at the tea party. Grand Master Turtle will come too.)
 ja: 7日間の修行を終えた、次の日。坂の上の和菓子屋さんは、今日から新しい「茶屋」。お店の中では、お湯のわく音がしていた。
 en: The day after seven days of training. From today, the wagashi shop at the top of the hill is a brand-new teahouse. Inside, water was coming to a boil.
 ja: ららすけさん、いよいよですね。……7日間、ほんとうにありがとうございました

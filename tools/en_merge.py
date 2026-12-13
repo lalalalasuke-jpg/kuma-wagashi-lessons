@@ -1,6 +1,7 @@
-# 台本の英訳（tools/en_story.txt: 「番号<TAB>英語」）を、ゲームが読む story/story_en.txt（ja: / en: の組）にする。
+# 台本の英訳チェック: story/story_en.txt（ja: / en: の組）に、台本の文がぜんぶそろっているか。
 #   uv run --native-tls -q python -I tools/en_merge.py
-# 番号は tools/en_skeleton.py が出す順番。台本の日本語を直したら、skeleton を出し直して番号を確かめること。
+# 英訳は story/story_en.txt を直接直す（台本の日本語を直したら、ja: の行も同じに直す）。
+# 足りない文・もう台本にない文を出し、ファイルを台本の順番に並べ直す（コメントの見出しは消える）。
 import io
 import sys
 from pathlib import Path
@@ -9,20 +10,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from en_skeleton import strings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-ja = strings()
-en = {}
-for line in io.open(ROOT / "tools" / "en_story.txt", encoding="utf-8"):
+P = ROOT / "story" / "story_en.txt"
+pairs = {}
+ja = None
+for line in io.open(P, encoding="utf-8"):
     line = line.rstrip("\n")
-    if not line.strip():
-        continue
-    n, t = line.split("\t", 1)
-    en[int(n)] = t
-missing = [i for i in range(1, len(ja) + 1) if i not in en]
-extra = [i for i in en if i > len(ja)]
-with io.open(ROOT / "story" / "story_en.txt", "w", encoding="utf-8", newline="\n") as f:
-    f.write("# 台本（story.txt）の英語版。tools/en_merge.py が tools/en_story.txt から作る（ここは直接直さない）。\n")
-    f.write("# ららすけ＝ていねいな英国紳士ふう（前作とそろえる）。\n\n")
-    for i, s in enumerate(ja, 1):
-        if i in en:
-            f.write(f"ja: {s}\nen: {en[i]}\n")
-print(f"{len(ja)} 文、英訳 {len(en)}、足りない {missing}、多い {extra}")
+    if line.startswith("ja: "):
+        ja = line[4:].strip()
+    elif line.startswith("en: ") and ja is not None:
+        pairs[ja] = line[4:].strip()
+        ja = None
+need = strings()
+missing = [s for s in need if s not in pairs]
+unused = [s for s in pairs if s not in need]
+with io.open(P, "w", encoding="utf-8", newline="\n") as f:
+    f.write("# 台本（story.txt）の英語版。ja: の行が台本の文とまったく同じなら、英語のときに en: の文が出る。\n")
+    f.write("# 台本を直したら tools/en_merge.py で足りない文を確かめる。ららすけ＝ていねいな英国紳士ふう（前作とそろえる）。\n\n")
+    for s in need:
+        if s in pairs:
+            f.write(f"ja: {s}\nen: {pairs[s]}\n")
+print(f"台本 {len(need)} 文 / 英訳あり {len(need) - len(missing)}")
+for s in missing:
+    print("  英訳がない:", s)
+for s in unused:
+    print("  もう台本にない（消した）:", s)

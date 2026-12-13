@@ -371,7 +371,7 @@ const CH_FILES := {
 	"もみじ": "momiji", "マスター": "hitsuji", "ひつじマスター": "hitsuji", "妹ぐま": "imouto",
 	"うさぎ": "usagi", "うさぎ（メッセージ）": "usagi", "コマ": "uma", "たぬき": "tanuki",
 	"ポン吉": "ponkichi", "きつね": "kitsune", "ふくろう": "fukurou", "ららすけ": "kuma",
-	"カメのおじいさん": "kame",
+	"カメのおじいさん": "kame", "カメの大師匠": "kame",
 }
 var ch_cache := {}
 const TRAIN_BG := {"tea": "tea_field", "dango": "momiji_kitchen", "neri": "momiji_kitchen", "senbei": "momiji_kitchen", "brew": "momiji_shop"}
@@ -949,10 +949,10 @@ func _summary() -> void:
 	if ranch_done:
 		extra.append("コマさん")
 	if kame_met:
-		extra.append("カメのおじいさん")
+		extra.append("カメの大師匠")
 	v.add_child(_label(Tr.f("来てくれた人（寄り道）: %s", (Tr.t("、").join(extra.map(func(x): return Tr.t(x))) if extra.size() > 0 else "なし")), 26))
 	v.add_child(_label(Tr.f("おまけ: %s　／　飾り: %dこ", [warabi_name() if warabi != "" else "なし", decor.size()]), 26))
-	v.add_child(_label(Tr.f("隠し師匠: %s", ("カメのおじいさん（ひみつの大福）" if kame_met else "？？？")), 26))
+	v.add_child(_label(Tr.f("隠し師匠: %s", ("カメの大師匠（ひみつの大福）" if kame_met else "？？？")), 26))
 	for id in ORDER:
 		v.add_child(_label(Tr.f("%s：%s（%d回）", [GAMES[id].name, _status(id), prog[id].tries]), 26))
 	var sp := Control.new()
@@ -1286,7 +1286,7 @@ func _way_home() -> void:
 func _kame_event() -> void:
 	Snd.sfx("secret")
 	kame_met = true
-	log_lines.append(Tr.f("%d日目%s 帰り道でカメのおじいさんに出会った", [day, SLOT_NAMES[slot]]))
+	log_lines.append(Tr.f("%d日目%s 帰り道でカメの大師匠に出会った", [day, SLOT_NAMES[slot]]))
 	story("kame", _play_daifuku)
 
 
